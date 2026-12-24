@@ -1,4 +1,4 @@
-import type { Area, Copy } from "./copy";
+import type { Copy } from "./copy";
 import { AREAS } from "./copy";
 
 export type NodeId = "start" | "welcome" | "women" | "about" | "social" | "send" | "end";
@@ -98,19 +98,19 @@ export const WIDE: Layout = {
 export const TALL: Layout = {
   name: "tall",
   W: 390,
-  H: 934,
+  H: 898,
   compact: true,
   row: 24,
   opt: 20,
   head: 28,
   nodes: {
-    start: { x: 88, y: 568, w: 84 },
-    welcome: { x: 88, y: 672, w: 154 },
-    women: { x: 292, y: 608, w: 164 },
-    about: { x: 202, y: 766, w: 124 },
-    social: { x: 330, y: 766, w: 104 },
-    send: { x: 270, y: 880, w: 196 },
-    end: { x: 66, y: 880, w: 74 }
+    start: { x: 88, y: 532, w: 84 },
+    welcome: { x: 88, y: 636, w: 154 },
+    women: { x: 292, y: 572, w: 164 },
+    about: { x: 202, y: 730, w: 124 },
+    social: { x: 330, y: 730, w: 104 },
+    send: { x: 270, y: 844, w: 196 },
+    end: { x: 66, y: 844, w: 74 }
   },
   edges: [
     { id: "start", from: "start", out: "bottom", to: "welcome", in: "top" },
@@ -122,13 +122,13 @@ export const TALL: Layout = {
     { id: "social-end", from: "social", out: "bottom", to: "end", in: "right" },
     { id: "send-end", from: "send", out: "left", to: "end", in: "right" }
   ],
-  phones: [{ x: 70, y: 480 }, { x: 195, y: 490 }, { x: 320, y: 480 }],
+  phones: [{ x: 70, y: 444 }, { x: 195, y: 454 }, { x: 320, y: 444 }],
   cable: (ch, [x, y]) =>
     ch === 0
-      ? [[[62, 470], [62, 520], [x - 10, y - 50], [x - 10, y - 17]]]
+      ? [[[62, 434], [62, 484], [x - 10, y - 50], [x - 10, y - 17]]]
       : ch === 1
-        ? [[[195, 480], [195, 540], [x + 110, y - 8], [x + 42, y - 6]]]
-        : [[[326, 470], [326, 550], [x + 170, y + 8], [x + 42, y + 7]]]
+        ? [[[195, 444], [195, 504], [x + 110, y - 8], [x + 42, y - 6]]]
+        : [[[326, 434], [326, 514], [x + 170, y + 8], [x + 42, y + 7]]]
 };
 
 export const nodeHeight = (id: NodeId, l: Layout): number => {
@@ -176,5 +176,3 @@ export const along = (segs: Seg[], t: number): P => {
 
 /** O caminho que a escolha `i` do bloco `from` percorre neste desenho. */
 export const edgeFor = (from: NodeId, i: number, l: Layout): string => (from === "women" && l.compact ? "women-all" : `${from}-${i}`);
-
-export type Choice = { node: NodeId; area?: Area };

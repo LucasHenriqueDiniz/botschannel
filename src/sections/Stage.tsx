@@ -3,8 +3,8 @@ import type { Copy } from "../lib/copy";
 import { ease, isCalm, loopWhileVisible } from "../lib/env";
 import type { Ch, Edge, NodeId, P, Seg } from "../lib/flow";
 import { along, BLOCK_COLOR, CHANNELS, edgeFor, edgeSegs, nodeHeight, NODES, optionLabels, optionY, TALL, toPath, WIDE } from "../lib/flow";
-import type { Mover, Talk } from "../lib/talk";
-import { EMPTY, Person } from "../lib/talk";
+import type { Mover, Pick, Talk } from "../lib/talk";
+import { Conversation, EMPTY } from "../lib/talk";
 import { Robot } from "../Robot";
 import { Phone } from "./Phone";
 
@@ -13,16 +13,18 @@ const CHS: Ch[] = [0, 1, 2];
 /** Ordem em que o fluxo se desenha ao abrir. */
 const BORN: Record<NodeId, number> = { start: 150, welcome: 420, women: 780, about: 900, social: 1020, send: 1240, end: 1420 };
 
+const progress = (trip: { t: number; ms: number }) => ease(Math.max(0, Math.min(1, trip.t / trip.ms)));
+
 type Body = { home: P; at: P; v: P; held: boolean };
-type Token = { at: P; node: NodeId | null; trip: { key: string; t: number; ms: number; done: () => void } | null; glow: number };
+type Token = { at: P; node: NodeId | null; trip: { key: string; back: boolean; from: P; t: number; ms: number; done: () => void } | null; glow: number };
 
 export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
   const l = wide ? WIDE : TALL;
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const [talks, setTalks] = useState<Talk[]>([EMPTY, EMPTY, EMPTY]);
+  const [talk, setTalk] = useState<Talk>(EMPTY);
   const [front, setFront] = useState<Ch>(0);
-  const people = useRef<Person[]>([]);
+  const conversation = useRef<Conversation>(null!);
   const bodies = useRef<Record<NodeId, Body>>(null!);
   const labels = useMemo(() => ({ welcome: optionLabels("welcome", c), women: optionLabels("women", c) }), [c]);
 
@@ -84,8 +86,8 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         const trail = trailEls[ch];
         if (t.trip) {
           trail.setAttribute("d", toPath(segs.get(t.trip.key)!));
-          const k = ease(Math.min(1, t.trip.t / t.trip.ms));
-          trail.setAttribute("stroke-dasharray", `${Math.max(0.001, k)} 2`);
+          const k = progress(t.trip);
+          trail.setAttribute("stroke-dasharray", t.trip.back ? `0 ${1 - k} ${Math.max(0.001, k)} 2` : `${Math.max(0.001, k)} 2`);
         }
         trail.style.opacity = String(t.glow);
         const tilt = t.trip ? Math.sin(now / 90) * 9 : 0;
@@ -96,11 +98,14 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
 
     const step = (now: number, dt: number) => {
       age += dt;
+      // Na cena em pé os blocos não flutuam: parada, ela não redesenha e poupa o celular.
+      let moving = wide || age < 2400;
+      const drift = wide ? 1 : 0;
       for (const id of IDS) {
         const b = body[id];
         if (!b.held) {
-          let tx = b.home[0] + Math.sin(now / 1700 + b.home[0]) * 3;
-          let ty = b.home[1] + Math.cos(now / 1500 + b.home[1]) * 4;
+          let tx = b.home[0] + Math.sin(now / 1700 + b.home[0]) * 3 * drift;
+          let ty = b.home[1] + Math.cos(now / 1500 + b.home[1]) * 4 * drift;
           if (pointer.on) {
             // Os blocos se inclinam para quem passa por perto.
             const dx = pointer.x - b.home[0];
@@ -115,15 +120,21 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
           b.v[1] = (b.v[1] + (ty - b.at[1]) * 120 * s) * Math.exp(-9 * s);
           b.at[0] += b.v[0] * s;
           b.at[1] += b.v[1] * s;
+          moving ||= Math.hypot(b.v[0], b.v[1]) > 0.5 || Math.hypot(tx - b.at[0], ty - b.at[1]) > 0.05;
         }
       }
       geometry();
       CHS.forEach((ch) => {
         const t = tokens[ch];
+        moving ||= !!t.trip || t.glow > 0;
         if (t.trip) {
           t.trip.t += dt;
-          t.glow = 1;
-          t.at = along(segs.get(t.trip.key)!, ease(Math.min(1, t.trip.t / t.trip.ms)));
+          t.glow = t.trip.t > 0 ? 1 : 0;
+          const k = progress(t.trip);
+          const [x, y] = along(segs.get(t.trip.key)!, t.trip.back ? 1 - k : k);
+          // Sai de onde estava e entra no tubo sem pular.
+          const mix = Math.max(0, Math.min(1, t.trip.t / 180));
+          t.at = [t.trip.from[0] + (x - t.trip.from[0]) * mix, t.trip.from[1] + (y - t.trip.from[1]) * mix];
           if (t.trip.t >= t.trip.ms) {
             const { done } = t.trip;
             t.trip = null;
@@ -133,41 +144,51 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
           t.glow = Math.max(0, t.glow - dt / 700);
           const to = t.node ? seat(ch, t.node) : ([l.phones[ch].x, l.phones[ch].y] as P);
           const k = 1 - Math.exp(-dt / 90);
+          moving ||= Math.hypot(to[0] - t.at[0], to[1] - t.at[1]) > 0.05;
           t.at = [t.at[0] + (to[0] - t.at[0]) * k, t.at[1] + (to[1] - t.at[1]) * k];
         }
       });
-      draw(now);
+      if (moving) draw(now);
     };
 
     const mover: Mover = {
-      travel: (ch, part) =>
-        new Promise((done) => {
-          let key = `cable-${ch}`;
-          let ms = 700;
-          if ("from" in part) {
-            const { from, pick } = part;
-            key = pick !== undefined ? edgeFor(from, pick, l) : l.edges.find((e) => e.from === from)!.id;
-            ms = from === "start" ? 380 : 900;
-          }
-          tokens[ch].node = null;
-          if (calm) return done();
-          tokens[ch].trip = { key, t: 0, ms, done };
-        }),
-      arrive: (ch, node) => {
-        tokens[ch].node = node;
+      travel: (trip) => {
+        const { key, ms, back } = "from" in trip ? leg(trip.from, trip.pick, trip.back) : { key: "", ms: 620, back: false };
+        // Os três vão em fila pelo mesmo tubo: é um fluxo só para os três aplicativos.
+        return Promise.all(
+          CHS.map(
+            (ch) =>
+              new Promise<void>((done) => {
+                tokens[ch].node = null;
+                if (calm) return done();
+                tokens[ch].trip = { key: key || `cable-${ch}`, back, from: tokens[ch].at, t: -80 * ch, ms, done };
+              })
+          )
+        ).then(() => undefined);
+      },
+      arrive: (node) => {
+        for (const id of IDS) nodeEls[id].classList.toggle("here", id === node);
+        CHS.forEach((ch) => (tokens[ch].node = node));
         if (calm) {
-          tokens[ch].at = seat(ch, node);
+          CHS.forEach((ch) => (tokens[ch].at = seat(ch, node)));
           draw(0);
-          return;
-        }
-        body[node].v[1] += 130;
-        nodeEls[node].querySelector(".node-flash")?.animate([{ stroke: CHANNELS[ch].color, strokeOpacity: 1 }, { stroke: CHANNELS[ch].color, strokeOpacity: 0 }], { duration: 1100, easing: "ease-out" });
+        } else body[node].v[1] += 150;
       }
     };
+    const leg = (from: NodeId, pick?: number, back = false) => ({
+      key: pick !== undefined ? edgeFor(from, pick, l) : l.edges.find((e) => e.from === from)!.id,
+      ms: from === "start" ? 300 : 500,
+      back
+    });
 
-    people.current = CHS.map((ch) => new Person(ch, mover, calm, (t) => setTalks((all) => all.map((o, i) => (i === ch ? t : o)))));
+    const talker = (conversation.current = new Conversation(mover, calm, setTalk));
     draw(0);
-    people.current.forEach((p) => void p.run());
+    void talker.run();
+    // Quem chega perto dos celulares assume a conversa: ela não anda mais sozinha.
+    const takeOver = (e: Event) => {
+      if ((e.target as Element).closest(".phones, .tabs")) talker.touch();
+    };
+    for (const type of ["pointerover", "pointerdown", "focusin"]) el.addEventListener(type, takeOver);
 
     const local = (e: PointerEvent): P => {
       const r = g.getBoundingClientRect();
@@ -214,13 +235,14 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     const stop = calm
       ? () => {}
       : loopWhileVisible(el, (now, dt) => {
-          people.current.forEach((p) => p.tick(dt));
+          talker.tick(dt);
           step(now, dt);
         });
 
     return () => {
       stop();
-      people.current.forEach((p) => p.stop());
+      talker.stop();
+      for (const type of ["pointerover", "pointerdown", "focusin"]) el.removeEventListener(type, takeOver);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
       g.removeEventListener("pointerdown", down);
@@ -229,9 +251,9 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     };
   }, [l, wide]);
 
-  const choose = (ch: Ch, v: string) => {
+  const choose = (ch: Ch, v: Pick) => {
     setFront(ch);
-    people.current[ch].choose(v);
+    conversation.current.choose(v);
   };
 
   return (
@@ -280,7 +302,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         )}
         <div className="phones">
           {CHS.map((ch) => (
-            <Phone key={ch} ch={ch} c={c} talk={talks[ch]} place={wide ? "stand" : ch === front ? "front" : (ch - front + 3) % 3 === 1 ? "right" : "left"} onFront={() => setFront(ch)} onPick={(v) => choose(ch, v)} />
+            <Phone key={ch} ch={ch} c={c} talk={talk} active={ch === front} place={wide ? "stand" : ch === front ? "front" : (ch - front + 3) % 3 === 1 ? "right" : "left"} onFront={() => setFront(ch)} onPick={(v) => choose(ch, v)} />
           ))}
         </div>
       </div>
@@ -341,7 +363,7 @@ function Block({ id, c, wide, options }: { id: Exclude<NodeId, "start" | "end">;
           </g>
         );
       })}
-      <rect className="node-flash" x={left - 3} y={top - 3} width={w + 6} height={h + 6} rx="19" fill="none" strokeOpacity="0" strokeWidth="8" />
+      <rect className="node-flash" x={left - 3} y={top - 3} width={w + 6} height={h + 6} rx="19" fill="none" stroke="#fff" strokeOpacity="0" strokeWidth="8" />
     </g>
   );
 }

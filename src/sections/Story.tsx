@@ -1,14 +1,17 @@
 import { useEffect, useRef } from "react";
-import type { Copy, Lang } from "../lib/copy";
-import { LACUNAS } from "../lib/copy";
+import type { Copy } from "../lib/copy";
 import { isCalm } from "../lib/env";
 
-const COLORS = ["#37e06b", "#fff761", "#00b4eb", "#ff9f43", "#ff3b46"];
+const COLORS = ["#37e06b", "#fff761", "#00b4eb", "#ff9f43", "#ff4f9a", "#ff3b46"];
 
 /** O tubo da história: ondas de um lado ao outro no computador, linha reta no celular. */
-const WAVE = "M100 96C250 96 250 304 400 304S550 96 700 96S850 304 1000 304S1150 96 1300 96";
+const STEP = 240;
+const WAVE = [1, 2, 3, 4, 5].reduce((d, i) => {
+  const [x, from, to] = [100 + i * STEP, i % 2 ? 96 : 304, i % 2 ? 304 : 96];
+  return `${d}C${x - STEP / 2} ${from} ${x - STEP / 2} ${to} ${x} ${to}`;
+}, "M100 96");
 
-export function Story({ c, lang }: { c: Copy; lang: Lang }) {
+export function Story({ c }: { c: Copy }) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -41,7 +44,7 @@ export function Story({ c, lang }: { c: Copy; lang: Lang }) {
   }, []);
 
   return (
-    <section className="story" ref={root} aria-labelledby="story-title">
+    <section className="story" id="historia" ref={root} aria-labelledby="story-title">
       <div className="wrap">
         <h2 id="story-title">{c.story.title}</h2>
         <div className="story-line">
@@ -62,16 +65,7 @@ export function Story({ c, lang }: { c: Copy; lang: Lang }) {
             ))}
           </ol>
         </div>
-        <Gap id="motivo" lang={lang} />
       </div>
     </section>
   );
-}
-
-/** Espaço para o que só o Lucas sabe. Vazio, some da página publicada. */
-export function Gap({ id, lang }: { id: keyof typeof LACUNAS; lang: Lang }) {
-  const gap = LACUNAS[id];
-  if (gap[lang]) return <p className="gap-text">{gap[lang]}</p>;
-  if (!import.meta.env.VITE_LACUNAS) return null;
-  return <p className="gap-todo">{gap.pergunta}</p>;
 }

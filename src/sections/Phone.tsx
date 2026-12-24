@@ -3,21 +3,22 @@ import { AreaArt } from "../AreaArt";
 import type { Area, Copy } from "../lib/copy";
 import { AREAS } from "../lib/copy";
 import { isCalm } from "../lib/env";
-import type { Ch, NodeId } from "../lib/flow";
+import type { Ch } from "../lib/flow";
 import { CHANNELS } from "../lib/flow";
-import type { Msg, Talk } from "../lib/talk";
+import type { Msg, Pick, Talk } from "../lib/talk";
 import { Robot } from "../Robot";
 
 type Place = "stand" | "front" | "left" | "right";
-type Props = { ch: Ch; c: Copy; talk: Talk; place: Place; onFront: () => void; onPick: (v: string) => void };
+type Props = { ch: Ch; c: Copy; talk: Talk; place: Place; /** É neste celular que a pessoa está mexendo. */ active: boolean; onFront: () => void; onPick: (v: Pick) => void };
 
-const pickLabel = (v: string, c: Copy): string =>
-  v === "restart" ? c.chat.restart : AREAS.includes(v as Area) ? c.areas[v as Area] : c.flow[v as NodeId];
+const pickLabel = (v: Pick, c: Copy): string =>
+  AREAS.includes(v as Area) ? c.areas[v as Area] : v === "women" || v === "about" || v === "social" ? c.flow[v] : c.chat[v as "menu" | "another" | "close" | "restart"];
 
-export function Phone({ ch, c, talk, place, onFront, onPick }: Props) {
+export function Phone({ ch, c, talk, place, active, onFront, onPick }: Props) {
+  const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const height = useRef(0);
-  const mine = useRef(false);
+  const used = useRef(false);
   const { id, name } = CHANNELS[ch];
   const behind = place === "left" || place === "right";
 
@@ -40,17 +41,21 @@ export function Phone({ ch, c, talk, place, onFront, onPick }: Props) {
 
   // Quem escolhe pelo teclado continua na conversa quando as próximas opções chegam.
   useLayoutEffect(() => {
-    if (talk.options && mine.current && document.activeElement === document.body) list.current!.querySelector("button")?.focus({ preventScroll: true });
-  }, [talk.options]);
+    if (talk.picks.length && active && used.current && document.activeElement === document.body) list.current!.querySelector("button")?.focus({ preventScroll: true });
+  }, [talk.picks, active]);
 
-  const pick = (v: string) => {
-    mine.current = true;
+  const pick = (v: Pick) => {
+    used.current = true;
     list.current!.ariaLive = "polite";
+    // Em tela baixa, o celular sobe o bastante para a resposta aparecer inteira.
+    const { top, bottom } = root.current!.getBoundingClientRect();
+    const hidden = Math.min(bottom - window.innerHeight + 10, top - 70);
+    if (hidden > 0) window.scrollBy({ top: hidden, behavior: isCalm() ? "instant" : "smooth" });
     onPick(v);
   };
 
   return (
-    <section className={`phone phone--${id} phone--${place}`} aria-label={`${c.chat.conversation} ${name}`}>
+    <section ref={root} className={`phone phone--${id} phone--${place}`} aria-label={`${c.chat.conversation} ${name}`}>
       <p className="phone-app">{name}</p>
       <div className="phone-screen" inert={behind}>
         <header className="phone-head">
@@ -74,11 +79,13 @@ export function Phone({ ch, c, talk, place, onFront, onPick }: Props) {
                 <i />
               </p>
             )}
-            {talk.options && (
-              <div className={`picks picks--${talk.options.of}`}>
-                {talk.options.picks.map((v) => (
-                  <button key={v} type="button" onClick={() => pick(v)}>
+            {talk.picks.length > 0 && (
+              <div className={`picks ${talk.picks.length > 3 ? "picks--many" : ""}`}>
+                <p className="turn">{c.chat.turn}</p>
+                {talk.picks.map((v) => (
+                  <button key={v} type="button" className={talk.pressing === v ? "pressing" : ""} onClick={() => pick(v)}>
                     {pickLabel(v, c)}
+                    {talk.pressing === v && <Hand />}
                   </button>
                 ))}
               </div>
@@ -91,9 +98,29 @@ export function Phone({ ch, c, talk, place, onFront, onPick }: Props) {
   );
 }
 
+const Hand = () => (
+  <svg className="hand" viewBox="0 0 48 56" aria-hidden="true">
+    <path d="M18 34V9a5 5 0 0 1 10 0v15l10 2.5q6 1.5 5 8l-2 11q-1.5 8-9 8h-7q-5 0-8-4L6 37q-2-4 1.5-6t6.5 1z" fill="#fff" stroke="#1e191b" strokeWidth="4" strokeLinejoin="round" />
+  </svg>
+);
+
 function Bubble({ m, c }: { m: Msg; c: Copy }) {
   if (m.who === "note") return <p className="note">{c.chat.ended}</p>;
   if (m.who === "me") return <p className="bubble bubble--me">{m.say === "hi" ? c.chat.hi : pickLabel(m.say, c)}</p>;
+  const from = m.from && (
+    <small className="from">
+      {c.chat.block} <b>{c.flow[m.from]}</b>
+    </small>
+  );
+  return (
+    <>
+      {from}
+      <Said m={m} c={c} />
+    </>
+  );
+}
+
+function Said({ m, c }: { m: Extract<Msg, { who: "bot" }>; c: Copy }) {
   if (m.say === "card") {
     const [name, text] = c.people[m.area];
     return (

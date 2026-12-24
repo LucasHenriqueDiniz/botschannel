@@ -35,7 +35,7 @@ export function Studio({ c }: { c: Copy }) {
   };
 
   return (
-    <section className="studio" aria-labelledby="studio-title">
+    <section className="studio" id="editor" aria-labelledby="studio-title">
       <div className="wrap">
         <div className="studio-top">
           <h2 id="studio-title">{s.title}</h2>

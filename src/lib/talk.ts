@@ -1,45 +1,52 @@
 import type { Area } from "./copy";
 import { AREAS } from "./copy";
-import type { Ch, NodeId } from "./flow";
+import type { NodeId } from "./flow";
+
+type Talker = "welcome" | "women" | "about" | "social" | "send";
+export type Pick = "women" | "about" | "social" | Area | "menu" | "another" | "close" | "restart";
 
 export type Msg =
-  | { id: number; who: "me"; say: "hi" | "restart" | NodeId | Area }
-  | { id: number; who: "bot"; say: "hello" | "help" | "pick" | "about" | "aboutLink" | "social" | "links" }
-  | { id: number; who: "bot"; say: "card"; area: Area }
+  | { id: number; who: "me"; say: "hi" | Pick }
+  /** `from` marca a primeira fala de um bloco: o celular mostra qual bloco respondeu. */
+  | { id: number; who: "bot"; from?: Talker; say: "hello" | "help" | "pick" | "about" | "aboutLink" | "social" | "links" }
+  | { id: number; who: "bot"; from?: Talker; say: "card"; area: Area }
   | { id: number; who: "note"; say: "ended" };
 
-export type Options = { of: "welcome" | "women" | "leaf"; picks: string[] };
-export type Talk = { msgs: Msg[]; typing: boolean; options: Options | null };
-export const EMPTY: Talk = { msgs: [], typing: false, options: null };
+export type Talk = { msgs: Msg[]; typing: boolean; picks: Pick[]; pressing: Pick | null };
+export const EMPTY: Talk = { msgs: [], typing: false, picks: [], pressing: null };
 
+export type Trip = { cable: true } | { from: NodeId; pick?: number; back?: boolean };
 export type Mover = {
-  /** Leva o balão da pessoa pelo trecho; resolve quando ele chega. */
-  travel: (ch: Ch, part: { cable: true } | { from: NodeId; pick?: number }) => Promise<void>;
-  arrive: (ch: Ch, node: NodeId) => void;
+  /** Leva os três balões pelo trecho; resolve quando o último chega. */
+  travel: (trip: Trip) => Promise<void>;
+  arrive: (node: NodeId) => void;
 };
 
 type Draft = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> : never) : never;
 
-const WELCOME: NodeId[] = ["women", "about", "social"];
-// O que cada pessoa escolhe quando ninguém mexe: três ramos diferentes ao mesmo tempo.
-const PLANS: Record<Ch, string[][]> = {
-  0: [["women", "astronomy"], ["social"], ["women", "biology"]],
-  1: [["about"], ["women", "math"], ["social"]],
-  2: [["women", "physics"], ["about"], ["women", "chemistry"]]
+const MENU = ["women", "about", "social"] as const;
+const PICKS: Record<Talker, readonly Pick[]> = {
+  welcome: MENU,
+  women: AREAS,
+  about: ["menu", "close"],
+  social: ["menu", "close"],
+  send: ["another", "close"]
 };
-const FIRST_WAIT: Record<Ch, number> = { 0: 300, 1: 1100, 2: 2100 };
+/** O que a página toca sozinha até alguém mexer. */
+const SHOW: Pick[] = ["women", "astronomy", "close", "restart", "about", "menu", "social", "close", "restart"];
 
-let nextId = 1;
-
-/** Uma pessoa conversando com o robô, em laço. Para sozinha quando a cena sai da tela. */
-export class Person {
+/** Uma conversa só, mostrada nos três aplicativos ao mesmo tempo. */
+export class Conversation {
   private talk: Talk = EMPTY;
   private alive = true;
   private touched = false;
-  private pick: ((v: string) => void) | null = null;
+  private turn = 0;
+  private nextId = 1;
+  private pick: ((v: Pick) => void) | null = null;
   private waits = new Set<{ left: number; go: () => void }>();
+  private auto: { left: number; go: () => void } | null = null;
 
-  constructor(private ch: Ch, private mover: Mover, private calm: boolean, private show: (t: Talk) => void) {}
+  constructor(private mover: Mover, private calm: boolean, private show: (t: Talk) => void) {}
 
   tick(dt: number) {
     for (const w of [...this.waits]) {
@@ -56,8 +63,17 @@ export class Person {
     this.waits.clear();
   }
 
-  choose(v: string) {
+  /** Alguém chegou perto: a demonstração para e a vez passa a ser da pessoa. */
+  touch() {
+    if (this.touched) return;
     this.touched = true;
+    if (this.auto) this.waits.delete(this.auto);
+    this.auto = null;
+    if (this.talk.pressing) this.set({ pressing: null });
+  }
+
+  choose(v: Pick) {
+    this.touch();
     this.pick?.(v);
   }
 
@@ -67,73 +83,97 @@ export class Person {
     this.show(this.talk);
   }
 
-  private wait(ms: number): Promise<void> {
-    if (this.calm) return Promise.resolve();
-    return new Promise((go) => this.waits.add({ left: ms, go }));
+  private later(ms: number, go: () => void) {
+    const w = { left: ms, go };
+    this.waits.add(w);
+    return w;
   }
 
-  private add(m: Draft) {
-    this.set({ msgs: [...this.talk.msgs, { ...m, id: nextId++ } as Msg].slice(-9), typing: false });
+  private wait(ms: number): Promise<void> {
+    return this.calm ? Promise.resolve() : new Promise((go) => this.later(ms, go));
+  }
+
+  private add(m: Draft, typing = false) {
+    this.set({ msgs: [...this.talk.msgs, { ...m, id: this.nextId++ } as Msg], typing: typing && !this.calm });
   }
 
   private async bot(...list: Draft[]) {
     for (const m of list) {
       this.set({ typing: !this.calm });
-      await this.wait(620);
+      await this.wait(320);
       this.add(m);
-      await this.wait(260);
+      await this.wait(160);
     }
   }
 
-  private async ask(options: Options, auto: string, ms: number): Promise<string> {
-    this.set({ options });
-    const answer = await new Promise<string>((done) => {
+  private speak(at: Talker, area: Area, again: boolean): Promise<void> {
+    if (at === "women") return this.bot({ who: "bot", from: at, say: "pick" });
+    if (at === "send") return this.bot({ who: "bot", from: at, say: "card", area });
+    if (at === "about") return this.bot({ who: "bot", from: at, say: "about" }, { who: "bot", say: "aboutLink" });
+    if (at === "social") return this.bot({ who: "bot", from: at, say: "social" }, { who: "bot", say: "links" });
+    return again ? this.bot({ who: "bot", from: at, say: "help" }) : this.bot({ who: "bot", from: at, say: "hello" }, { who: "bot", say: "help" });
+  }
+
+  private async ask(picks: readonly Pick[]): Promise<Pick> {
+    this.set({ picks: [...picks] });
+    const v = await new Promise<Pick>((done) => {
       this.pick = done;
-      if (!this.calm) this.waits.add({ left: this.touched ? 16000 : ms, go: () => { this.touched = false; done(auto); } });
+      if (this.calm || this.touched) return;
+      const next = SHOW[this.turn % SHOW.length];
+      this.auto = this.later(this.turn ? 3400 : 5000, () => {
+        // A mão aparece em cima da opção antes do toque, para mostrar como se faz.
+        this.set({ pressing: next });
+        this.auto = this.later(900, () => done(next));
+      });
     });
+    this.turn++;
     this.pick = null;
-    this.waits.clear();
-    this.set({ options: null });
-    return answer;
+    this.auto = null;
+    this.set({ picks: [], pressing: null });
+    return v;
   }
 
   async run() {
-    await this.wait(FIRST_WAIT[this.ch]);
-    for (let turn = 0; this.alive; turn++) {
-      const plan = PLANS[this.ch][turn % 3];
-      this.set({ msgs: [], typing: false, options: null });
-      this.add({ who: "me", say: "hi" });
-      await this.mover.travel(this.ch, { cable: true });
-      await this.mover.travel(this.ch, { from: "start" });
+    await this.wait(300);
+    while (this.alive) {
+      this.set({ ...EMPTY });
+      this.add({ who: "me", say: "hi" }, true);
+      await this.mover.travel({ cable: true });
+      await this.mover.travel({ from: "start" });
+      await this.walk();
+      await this.ask(["restart"]);
+    }
+  }
 
-      this.mover.arrive(this.ch, "welcome");
-      await this.bot({ who: "bot", say: "hello" }, { who: "bot", say: "help" });
-      // Sem movimento, a cena abre já montada, cada pessoa num ponto do fluxo.
-      const jump = this.calm && turn === 0;
-      let leaf = (jump ? plan[0] : await this.ask({ of: "welcome", picks: WELCOME }, plan[0], 2600)) as NodeId;
-      this.add({ who: "me", say: leaf });
-      await this.mover.travel(this.ch, { from: "welcome", pick: WELCOME.indexOf(leaf) });
-      this.mover.arrive(this.ch, leaf);
+  private async walk() {
+    let at: Talker = "welcome";
+    let area: Area = "astronomy";
+    for (let again = false; this.alive; ) {
+      this.mover.arrive(at);
+      await this.speak(at, area, again);
+      const v = await this.ask(PICKS[at]);
+      this.add({ who: "me", say: v }, v !== "close");
 
-      if (leaf === "women") {
-        await this.bot({ who: "bot", say: "pick" });
-        const area = (jump && this.ch === 0 ? plan[1] : await this.ask({ of: "women", picks: AREAS }, plan[1] ?? "astronomy", 2600)) as Area;
-        this.add({ who: "me", say: area });
-        await this.mover.travel(this.ch, { from: "women", pick: AREAS.indexOf(area) });
-        leaf = "send";
-        this.mover.arrive(this.ch, leaf);
-        await this.bot({ who: "bot", say: "card", area });
-      } else if (leaf === "about") {
-        await this.bot({ who: "bot", say: "about" }, { who: "bot", say: "aboutLink" });
-      } else {
-        await this.bot({ who: "bot", say: "social" }, { who: "bot", say: "links" });
+      if (v === "close") {
+        await this.mover.travel({ from: at });
+        this.mover.arrive("end");
+        return this.add({ who: "note", say: "ended" });
       }
-
-      await this.wait(this.touched ? 3200 : 2200);
-      await this.mover.travel(this.ch, { from: leaf });
-      this.mover.arrive(this.ch, "end");
-      this.add({ who: "note", say: "ended" });
-      await this.ask({ of: "leaf", picks: ["restart"] }, "restart", 3400);
+      if (v === "menu") {
+        await this.mover.travel({ from: "welcome", pick: MENU.indexOf(at as (typeof MENU)[number]), back: true });
+        at = "welcome";
+        again = true;
+      } else if (v === "another") {
+        await this.mover.travel({ from: "women", pick: AREAS.indexOf(area), back: true });
+        at = "women";
+      } else if (at === "women") {
+        area = v as Area;
+        await this.mover.travel({ from: "women", pick: AREAS.indexOf(area) });
+        at = "send";
+      } else {
+        await this.mover.travel({ from: "welcome", pick: MENU.indexOf(v as (typeof MENU)[number]) });
+        at = v as Talker;
+      }
     }
   }
 }

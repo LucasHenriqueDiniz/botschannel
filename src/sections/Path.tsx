@@ -197,7 +197,7 @@ export function Path({ c, wide }: { c: Copy; wide: boolean }) {
   }, [s]);
 
   return (
-    <section className="path" ref={root} aria-labelledby="path-title">
+    <section className="path" id="caminho" ref={root} aria-labelledby="path-title">
       <div className="wrap path-top">
         <div>
           <h2 id="path-title">{c.path.title}</h2>
