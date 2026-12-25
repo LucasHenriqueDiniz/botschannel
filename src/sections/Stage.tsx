@@ -55,6 +55,8 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     const segs = new Map<string, Seg[]>();
     const pointer = { x: 0, y: 0, on: false };
     let age = calm ? 9999 : 0;
+    /** Algo mudou fora do laço: o próximo quadro desenha mesmo com tudo parado. */
+    let stale = false;
 
     const geometry = () => {
       const pos = Object.fromEntries(IDS.map((id) => [id, body[id].at])) as Record<NodeId, P>;
@@ -111,7 +113,8 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
       age += dt;
       // Na cena em pé, e em aparelho lento, os blocos não flutuam: parada, ela não redesenha.
       const floats = wide && !isLite();
-      let moving = floats || age < 2400;
+      let moving = floats || stale || age < 2400;
+      stale = false;
       const drift = floats ? 1 : 0;
       for (const id of IDS) {
         const b = body[id];
@@ -202,6 +205,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     };
     raise.current = () => {
       light();
+      stale = true;
       if (calm) place();
     };
     const leg = (from: NodeId, pick?: number, back = false) => ({
@@ -249,6 +253,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
       b.at = [Math.max(w, Math.min(l.W - w, x + held.dx)), Math.max(h, Math.min(l.H - h, y + held.dy))];
       b.home = [...b.at];
       b.v = [0, 0];
+      stale = true;
       if (calm) draw(0);
     };
     const up = () => {

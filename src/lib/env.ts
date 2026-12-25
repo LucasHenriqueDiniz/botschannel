@@ -38,8 +38,8 @@ export const watchVisible = (el: Element, cb: (on: boolean) => void, margin = "0
 };
 
 // ---- Aparelho lento
-/** Acima deste tempo por quadro, o enfeite atrapalha a conversa. */
-const SLOW = 30;
+/** Acima deste tempo por quadro, o enfeite atrapalha a conversa. Quem está travado em 30 quadros por segundo para poupar bateria (33 ms) não é lento. */
+const SLOW = 38;
 const WINDOW = 1500;
 /** Vale para a visita inteira: o que simplificou não volta a enfeitar. */
 let lite = false;
@@ -50,7 +50,10 @@ const pacer = () => {
   let frames = 0;
   let slow = 0;
   return {
-    reset: () => (since = 0),
+    reset: () => {
+      since = 0;
+      slow = 0;
+    },
     frame: (now: number) => {
       if (lite) return;
       if (!since) {
