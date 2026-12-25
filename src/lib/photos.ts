@@ -1,15 +1,17 @@
 import type { Area } from "./copy.ts";
 
-type Photo = { file: string; by: string; page: string; license?: [string, string] };
+/** `whole`: a licença vale só para a foto inteira, neste tamanho e com a marca. */
+type Photo = { file: string; by: string; page: string; license?: [string, string]; whole?: true };
 const commons = (name: string) => `https://commons.wikimedia.org/wiki/File:${name}`;
 
-/** As fotos do cartão, todas do Wikimedia Commons e só recortadas. Sem licença anotada, é domínio público. Foto nova entra aqui para ganhar o crédito no rodapé. */
+/** As fotos do cartão, todas do Wikimedia Commons, só recortadas. Sem licença anotada, é domínio público. Foto nova entra aqui para ganhar o crédito no rodapé. */
 export const PHOTOS: Record<Area, Photo> = {
   math: {
     file: "mirzakhani",
-    by: "Florian Caullery",
-    page: commons("Remise_de_la_m%C3%A9daille_Fields_%C3%A0_Maryam_Mirzakhani.jpg"),
-    license: ["CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"]
+    by: "Gert-Martin Greuel, Mathematisches Forschungsinstitut Oberwolfach",
+    page: commons("Maryam_Mirzakhani_in_Seoul_2014.jpg"),
+    license: ["CC BY-SA 2.0 DE", "https://creativecommons.org/licenses/by-sa/2.0/de/"],
+    whole: true
   },
   physics: { file: "ashauer", by: "CNPq", page: commons("Sonja_Ashauer.jpg") },
   chemistry: { file: "curie", by: "Henri Manuel", page: commons("Marie_Curie_c._1920s.jpg") },

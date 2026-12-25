@@ -67,7 +67,7 @@ const pt = {
   },
   areas: { math: "Matemática", physics: "Física", chemistry: "Química", biology: "Biologia", astronomy: "Astronomia" },
   people: {
-    math: ["Maryam Mirzakhani", "Primeira mulher a receber a Medalha Fields, em 2014.", "Maryam Mirzakhani na entrega da Medalha Fields, em Seul, em 2014."],
+    math: ["Maryam Mirzakhani", "Primeira mulher a receber a Medalha Fields, em 2014.", "Maryam Mirzakhani no congresso de matemática de Seul, em 2014."],
     physics: ["Sonja Ashauer", "Primeira brasileira com doutorado em física, em 1948, por Cambridge.", "Retrato de Sonja Ashauer, em preto e branco."],
     chemistry: ["Marie Curie", "Nobel de Química de 1911, pela descoberta do rádio e do polônio.", "Retrato de Marie Curie por volta de 1920, em preto e branco."],
     biology: ["Bertha Lutz", "Bióloga do Museu Nacional. Estudou anfíbios e lutou pelo voto feminino.", "Bertha Lutz sorrindo, em 1925. Foto em preto e branco."],
@@ -151,7 +151,7 @@ const pt = {
     credits: "Créditos das fotos",
     by: "Foto",
     free: "domínio público",
-    cut: "Do Wikimedia Commons, só recortadas. Os recortes seguem a mesma licença da foto."
+    cut: "Do Wikimedia Commons. A de Maryam Mirzakhani está inteira; as outras foram só recortadas."
   }
 };
 
@@ -216,7 +216,7 @@ const en: typeof pt = {
   },
   areas: { math: "Mathematics", physics: "Physics", chemistry: "Chemistry", biology: "Biology", astronomy: "Astronomy" },
   people: {
-    math: ["Maryam Mirzakhani", "First woman to receive the Fields Medal, in 2014.", "Maryam Mirzakhani receiving the Fields Medal in Seoul, in 2014."],
+    math: ["Maryam Mirzakhani", "First woman to receive the Fields Medal, in 2014.", "Maryam Mirzakhani at the mathematics congress in Seoul, in 2014."],
     physics: ["Sonja Ashauer", "First Brazilian woman with a PhD in physics, from Cambridge, in 1948.", "Black and white portrait of Sonja Ashauer."],
     chemistry: ["Marie Curie", "Nobel Prize in Chemistry in 1911, for discovering radium and polonium.", "Black and white portrait of Marie Curie, around 1920."],
     biology: ["Bertha Lutz", "Biologist at Brazil's National Museum. She studied frogs and fought for women's vote.", "Bertha Lutz smiling, in 1925. Black and white photo."],
@@ -300,7 +300,7 @@ const en: typeof pt = {
     credits: "Photo credits",
     by: "Photo",
     free: "public domain",
-    cut: "From Wikimedia Commons, only cropped. The crops follow the same license as the photo."
+    cut: "From Wikimedia Commons. The one of Maryam Mirzakhani is whole; the others were only cropped."
   }
 };
 
