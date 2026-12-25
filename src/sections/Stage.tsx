@@ -442,9 +442,10 @@ function Records({ c, wide, lit }: { c: Copy; wide: boolean; lit: Area | null })
   const left = -w / 2;
   const top = -h / 2;
   const size = wide ? 13.5 : 12.5;
+  const foot = wide ? 7 : 3;
   return (
     <g className={lit ? "records records--lit" : "records"}>
-      <path d={`M${left + 26} ${top + h}v7M${-left - 26} ${top + h}v7`} className="records-feet" strokeWidth="12" strokeLinecap="round" />
+      <path d={`M${left + 26} ${top + h}v${foot}M${-left - 26} ${top + h}v${foot}`} className="records-feet" strokeWidth={wide ? 12 : 9} strokeLinecap="round" />
       <rect className="records-box" x={left} y={top} width={w} height={h} rx="16" strokeWidth="4" />
       <text x={left + 13} y={top + (wide ? 24 : 20)} fontSize={wide ? 17 : 14} fontWeight="800" fill="#fff">
         {c.flow.db}
