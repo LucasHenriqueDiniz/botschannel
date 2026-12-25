@@ -76,9 +76,9 @@ export const WIDE: Layout = {
     women: { x: 958, y: 146, w: 206 },
     about: { x: 958, y: 356, w: 206 },
     social: { x: 958, y: 506, w: 206 },
-    send: { x: 1272, y: 322, w: 206 },
-    db: { x: 1272, y: 94, w: 226 },
-    end: { x: 1272, y: 490, w: 90 }
+    send: { x: 1270, y: 322, w: 206 },
+    db: { x: 1270, y: 94, w: 240 },
+    end: { x: 1270, y: 490, w: 90 }
   },
   edges: [
     { id: "start", from: "start", out: "bottom", to: "welcome", in: "top" },

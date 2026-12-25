@@ -17,7 +17,8 @@ const BORN: Record<NodeId, number> = { start: 150, welcome: 420, women: 780, abo
 const progress = (trip: { t: number; ms: number }) => ease(Math.max(0, Math.min(1, trip.t / trip.ms)));
 
 type Body = { home: P; at: P; v: P; held: boolean };
-type Run = { key: string; back: boolean; load: boolean; from: P; t: number; ms: number; done: () => void };
+/** `to` é o bloco em que o balão pousa; a carga não muda o balão de lugar e não tem. */
+type Run = { key: string; back: boolean; load: boolean; to?: NodeId; from: P; t: number; ms: number; done: () => void };
 /** O balão de cada aplicativo guarda o bloco em que a conversa dele parou. Só o do celular da frente aparece.
  *  `pack` é a carga da consulta ao banco: ela viaja e o balão espera na ficha. */
 type Token = { at: P; pack: P; node: NodeId; trip: Run | null; glow: number };
@@ -165,7 +166,9 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         const mix = Math.min(1, t.trip.t / 180);
         t[t.trip.load ? "pack" : "at"] = [t.trip.from[0] + (x - t.trip.from[0]) * mix, t.trip.from[1] + (y - t.trip.from[1]) * mix];
         if (t.trip.t >= t.trip.ms) {
-          const { done } = t.trip;
+          const { done, to } = t.trip;
+          // Já conta como chegado neste quadro: senão o balão e a câmera dariam um passo de volta ao bloco de antes.
+          if (to) t.node = to;
           t.trip = null;
           done();
         }
@@ -194,11 +197,11 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     const mover = (ch: Ch): Mover => ({
       travel: (trip) => {
         const t = tokens[ch];
-        const { key, ms, back, load } = route(trip);
+        const { key, ms, back, load, to } = route(trip);
         if (key === "cable") Object.assign(t, { at: l.phone(body.start.at), node: "start" });
         if (key === "send-db" && !back) t.pack = [...segs.get(key)![0][0]];
         return new Promise<void>((done) => {
-          t.trip = { key, back, load, from: load ? t.pack : t.at, t: 0, ms, done };
+          t.trip = { key, back, load, to, from: load ? t.pack : t.at, t: 0, ms, done };
           if (key === "cable") light();
         });
       },
@@ -225,13 +228,14 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
       if (calm) place();
     };
     const route = (trip: Trip): Omit<Run, "from" | "t" | "done"> => {
-      if ("cable" in trip) return { key: "cable", ms: 620, back: false, load: false };
+      if ("cable" in trip) return { key: "cable", ms: 620, back: false, load: false, to: "start" };
       if ("load" in trip) {
         if (trip.load === "reply") return { key: `reply-${trip.pick}`, ms: wide ? 950 : 420, back: false, load: true };
         return { key: "send-db", ms: 480, back: trip.load === "data", load: true };
       }
       const { from, pick, back = false } = trip;
-      return { key: pick !== undefined ? `${from}-${pick}` : l.edges.find((e) => e.from === from)!.id, ms: from === "start" ? 300 : 500, back, load: false };
+      const tube = l.edges.find((e) => e.from === from && (pick === undefined || e.out === pick))!;
+      return { key: tube.id, ms: from === "start" ? 300 : 500, back, load: false, to: back ? from : tube.to };
     };
 
     // O da frente se apresenta sozinho; os de trás já esperam na primeira pergunta.
@@ -454,7 +458,7 @@ function Records({ c, wide, lit }: { c: Copy; wide: boolean; lit: Area | null })
               {c.people[area][0]}
             </text>
             {wide && (
-              <text x={-left - 18} y={y + l.opt / 2 + size * 0.34} textAnchor="end" fontSize="12.5" fontWeight="500">
+              <text x={-left - 18} y={y + l.opt / 2 + size * 0.34} textAnchor="end" fontSize="12" fontWeight="500">
                 {c.areas[area]}
               </text>
             )}
