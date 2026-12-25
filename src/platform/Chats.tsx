@@ -159,9 +159,10 @@ export function Chats({ c, p, chats, filter, open, count, staff, company, apps, 
               {!apps[open.ch] ? (
                 <Shut p={p} text={p.appOff(CHANNELS[open.ch].name)} />
               ) : !can(staff, "reply") ? (
-                <Shut p={p}>
+                <>
                   <Barred p={p} staff={staff} perms={asks} />
-                </Shut>
+                  <Shut p={p} />
+                </>
               ) : (
                 <>
                   {open.status === "waiting" && (

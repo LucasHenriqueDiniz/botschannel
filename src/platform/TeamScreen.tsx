@@ -67,36 +67,48 @@ function Members({ p, staff, locked, onStaff, onRemove, onEnter }: Omit<Props, "
   const t = p.staff;
   const [leaving, setLeaving] = useState<Member | null>(null);
   return (
-    <ul className="members">
-      {staff.members.map((m) => {
-        const role = S.roleOf(staff, m.id);
-        const me = m.id === staff.me;
-        const teams = S.teamsOf(staff, m.id);
-        return (
-          <li key={m.id} className="card member">
-            <Face name={m.name} tone={m.tone} size={56} />
-            <div className="member-who">
-              <h3>
-                {m.name} {me && <span className="you">{t.you}</span>}
-              </h3>
-              <p>
-                @{m.user}
-                {teams.length > 0 && <span> · {teams.map((x) => teamText(p, x)[0]).join(", ")}</span>}
-              </p>
-            </div>
-            <PermStrip p={p} role={role} />
-            <RoleSelect p={p} staff={staff} value={m.role} label={t.roleFor(m.name)} disabled={locked} onChange={(r) => onStaff(S.patchMember(staff, m.id, { role: r }))} />
-            <div className="member-acts">
-              <button type="button" className="act" disabled={me} onClick={() => onEnter(m.id)}>
-                {t.enterAs} {firstName(m.name)}
-              </button>
-              <button type="button" className="act act--icon" aria-label={`${t.remove}: ${m.name}`} disabled={locked || me} onClick={() => setLeaving(m)}>
-                <Line d={SIGN.bin} size={22} />
-              </button>
-            </div>
+    <>
+      <ul className="members">
+        {staff.members.map((m) => {
+          const role = S.roleOf(staff, m.id);
+          const me = m.id === staff.me;
+          const teams = S.teamsOf(staff, m.id);
+          return (
+            <li key={m.id} className="card member">
+              <Face name={m.name} tone={m.tone} size={56} />
+              <div className="member-who">
+                <h3>
+                  {m.name} {me && <span className="you">{t.you}</span>}
+                </h3>
+                <p>
+                  @{m.user}
+                  {teams.length > 0 && <span> · {teams.map((x) => teamText(p, x)[0]).join(", ")}</span>}
+                </p>
+              </div>
+              <PermStrip p={p} role={role} />
+              <RoleSelect p={p} staff={staff} value={m.role} label={t.roleFor(m.name)} disabled={locked} onChange={(r) => onStaff(S.patchMember(staff, m.id, { role: r }))} />
+              {!me && (
+                <div className="member-acts">
+                  <button type="button" className="act" onClick={() => onEnter(m.id)}>
+                    {t.enterAs} {firstName(m.name)}
+                  </button>
+                  <button type="button" className="act act--icon" aria-label={`${t.remove}: ${m.name}`} disabled={locked} onClick={() => setLeaving(m)}>
+                    <Line d={SIGN.bin} size={22} />
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="legend" aria-hidden="true">
+        {S.PERMS.map((x) => (
+          <li key={x}>
+            <Line d={PERM_SIGN[x]} size={19} />
+            {t.perms[x][0]}
           </li>
-        );
-      })}
+        ))}
+      </ul>
       {leaving && (
         <Sheet title={t.removeAsk(leaving.name)} onClose={() => setLeaving(null)}>
           {(close) => (
@@ -121,7 +133,7 @@ function Members({ p, staff, locked, onStaff, onRemove, onEnter }: Omit<Props, "
           )}
         </Sheet>
       )}
-    </ul>
+    </>
   );
 }
 

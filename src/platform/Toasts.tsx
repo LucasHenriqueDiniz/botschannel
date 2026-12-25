@@ -41,7 +41,8 @@ function Item({ p, toast, onDrop }: { p: PlatformCopy; toast: Toast; onDrop: (id
   const drop = () => onDrop(toast.id);
   const wait = () => {
     clearTimeout(timer.current);
-    timer.current = window.setTimeout(drop, 7000);
+    // O que leva a algum lugar fica mais tempo.
+    timer.current = window.setTimeout(drop, toast.onOpen ? 8000 : 4500);
   };
   const hold = () => clearTimeout(timer.current);
   useEffect(() => {

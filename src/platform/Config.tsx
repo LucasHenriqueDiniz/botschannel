@@ -137,16 +137,19 @@ function Day({ p, lang, company, awake }: { p: PlatformCopy; lang: Lang; company
   const night = wide(false);
   const at = (x: { from: number; to: number }) => ({ left: `${((x.from + x.to) / 2) * 100}%` });
   const roomy = (x: { from: number; to: number }) => x.to - x.from > 0.2;
+  const [open] = parts.filter((x) => x.open);
+  // Virando a noite, o dia são as duas pontas: tapa-se o meio.
+  const split = parts.filter((x) => x.open).length > 1;
   return (
     <div className="daybar" role="img" aria-label={never ? t.dayNever : t.dayLabel(`${clock(lang, company.opens)} ${t.and} ${clock(lang, company.closes)}`)}>
-      <svg className="daybar-stars" viewBox="0 0 400 90" preserveAspectRatio="xMidYMid slice" fill="#fff" aria-hidden="true">
-        <path d="M22 24h3v3h-3zM58 58h2v2h-2zM86 18h2v2h-2zM112 44h3v3h-3zM148 22h2v2h-2zM176 62h2v2h-2zM212 16h3v3h-3zM248 50h2v2h-2zM286 24h2v2h-2zM312 60h3v3h-3zM346 20h2v2h-2zM378 46h3v3h-3z" />
-      </svg>
-      {parts
-        .filter((x) => x.open)
-        .map((x) => (
-          <span key={x.from ? "a" : "b"} className="daybar-open" style={{ left: `${x.from * 100}%`, width: `${(x.to - x.from) * 100}%` }} />
-        ))}
+      <div className={`daybar-sky ${split ? "daybar-sky--day" : ""}`}>
+        <Street night={!split} />
+      </div>
+      {!never && (
+        <div className={`daybar-sky ${split ? "" : "daybar-sky--day"}`} style={{ clipPath: split ? `inset(0 ${(1 - night.to) * 100}% 0 ${night.from * 100}%)` : `inset(0 ${(1 - open.to) * 100}% 0 ${open.from * 100}%)` }}>
+          <Street night={split} />
+        </div>
+      )}
       {!never && (
         <span className="daybar-who" style={at(team)}>
           <i className="daybar-sun" />
@@ -163,5 +166,34 @@ function Day({ p, lang, company, awake }: { p: PlatformCopy; lang: Lang; company
         ))}
       </span>
     </div>
+  );
+}
+
+/** As três lojas da galeria, abertas de dia e apagadas de noite. Os dois desenhos se encaixam no corte. */
+function Street({ night }: { night: boolean }) {
+  const id = night ? "street-night" : "street-day";
+  const ink = night ? "#0a1226" : "#1e191b";
+  const shop = (x: number, wall: string, cloth: string, sign: React.ReactNode) => (
+    <g transform={`translate(${x} 0)`}>
+      <path d="M4 60V20h78v40z" fill={night ? "#22365f" : wall} stroke={ink} strokeWidth="4" />
+      <rect x="13" y="33" width="34" height="19" rx="3" fill={night ? "#101c38" : "#fff"} />
+      <rect x="55" y="33" width="18" height="27" rx="3" fill={night ? "#101c38" : ink} />
+      <path d="M0 20L7 8h72l7 12q-7 9-14.3 0-7.2 9-14.4 0-7.2 9-14.3 0-7.2 9-14.3 0-7.2 9-14.4 0-7.2 9-14.3 0z" fill={night ? "#35497a" : cloth} stroke={ink} strokeWidth="4" strokeLinejoin="round" />
+      {!night && sign}
+    </g>
+  );
+  return (
+    <svg className="daybar-street" height="92" aria-hidden="true">
+      <pattern id={id} width="318" height="92" patternUnits="userSpaceOnUse">
+        {night && <path d="M22 4h3v3h-3zM96 14h2v2h-2zM150 2h3v3h-3zM212 12h2v2h-2zM286 6h3v3h-3z" fill="#fff" />}
+        <g transform="translate(0 24)">
+          {shop(10, "#fff1d6", "#4fcbf7", <g fill="#ff8c00"><circle cx="24" cy="39" r="2.5" /><circle cx="30" cy="37" r="2.5" /><circle cx="36" cy="39" r="2.5" /><path d="M23 48q1-6 7-6t7 6q-7 3-14 0z" /></g>)}
+          {shop(116, "#ffd9e8", "#7440ea", <path d="M25 37l5 3 5-3 6 4-3 4-2-1v7H24v-7l-2 1-3-4z" fill="#d81e2c" />)}
+          {shop(222, "#ffe9a8", "#d81e2c", <g><path d="M20 38q10-4 20 0l-10 13z" fill="#ff8c00" /><circle cx="27" cy="41" r="1.8" fill="#d81e2c" /><circle cx="32" cy="43" r="1.8" fill="#d81e2c" /></g>)}
+          <rect y="60" width="318" height="8" fill={night ? "#0a1226" : "#1fa86a"} />
+        </g>
+      </pattern>
+      <rect width="100%" height="92" fill={`url(#${id})`} />
+    </svg>
   );
 }

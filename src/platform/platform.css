@@ -155,7 +155,7 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .crew-top { display: grid; gap: 10px; }
 .crew-tabs { display: flex; gap: 5px; }
 .crew-tabs button { flex: 1; min-height: 48px; padding: 0 8px; border-radius: 15px; background: #202126; color: #fff; font-weight: 700; transition: background 0.2s; }
-.crew-tabs button:hover { background: #2c2e35; }
+.crew-tabs button:not([aria-pressed="true"]):hover { background: #2c2e35; }
 .crew-tabs b { font-weight: 600; opacity: 0.75; }
 .crew-tabs [aria-pressed="true"] { background: #fff; color: var(--ink); }
 .members { display: grid; gap: 10px; }
@@ -178,12 +178,12 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .pick:has(select:disabled)::after { opacity: 0.3; }
 
 .roles { display: grid; gap: 12px; align-items: start; }
-.role-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.role-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .role-list li { display: grid; }
 .role { position: relative; display: grid; align-content: start; gap: 3px; padding: 13px 14px; border-radius: 22px; background: #202126; color: #fff; text-align: left; line-height: 1.15; overflow-wrap: anywhere; transition: background 0.25s, color 0.25s, transform 0.3s var(--spring); }
 .role::before { content: ""; width: 34px; height: 9px; margin-bottom: 5px; border-radius: 9px; background: var(--tone); }
 .role:hover { transform: translateY(-3px); }
-.role b { font-size: 19px; font-weight: 800; }
+.role b { font-size: 18px; font-weight: 800; }
 .role small { color: var(--low); font-size: 15px; }
 .role[aria-pressed="true"] { background: var(--tone); color: var(--ink); }
 .role[aria-pressed="true"]::before { background: var(--ink); }
@@ -214,6 +214,9 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .role-people li b { font-weight: 700; margin-right: auto; }
 .role-people p { color: var(--low); }
 .role-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 6px 4px; color: var(--low); font-size: 16px; font-weight: 600; }
+.legend li { display: flex; align-items: center; gap: 7px; }
 
 /* Times ligados por tubos, como os blocos de um fluxo */
 .tree { --tube: 9px; display: grid; gap: 16px; }
@@ -277,18 +280,19 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .config-say .robot { position: absolute; left: 6px; bottom: -22px; width: 92px; }
 .config-say .bubble { align-self: center; max-width: none; min-width: 0; color: var(--ink); overflow-wrap: anywhere; line-height: 1.3; }
 .config .card > .config-note { margin-top: -6px; }
-.daybar { position: relative; height: 128px; border-radius: 22px; background: #14264b; overflow: hidden; }
-.daybar-stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.8; }
-.daybar-open { position: absolute; inset-block: 0; background: linear-gradient(var(--sky) 74%, var(--mint) 74%); transition: left 0.5s var(--spring), width 0.5s var(--spring); }
-.daybar-who { position: absolute; top: 14px; display: flex; align-items: center; gap: 8px; translate: -50% 0; height: 60px; color: var(--ink); font-size: 18px; transition: left 0.5s var(--spring); }
+.daybar { position: relative; height: 172px; border-radius: 22px; overflow: hidden; }
+.daybar-sky { position: absolute; inset: 0 0 28px; background: #14264b; transition: clip-path 0.5s var(--spring); }
+.daybar-sky--day { background: var(--sky); }
+.daybar-street { position: absolute; inset: auto 0 0; display: block; width: 100%; }
+.daybar-who { position: absolute; top: 10px; display: flex; align-items: center; gap: 8px; translate: -50% 0; height: 60px; color: var(--ink); font-size: 18px; transition: left 0.5s var(--spring); }
 .daybar-who b { font-weight: 900; }
 .daybar-who--bot { color: #fff; }
 .daybar-who .robot { width: 50px; }
 .daybar-sun { width: 46px; height: 46px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 7px #ffe14a66; }
-.daybar-hours { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding: 4px 12px 5px; background: #131314b8; color: #fff; font-size: 15px; font-weight: 600; }
+.daybar-hours { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; height: 28px; padding: 0 12px; background: #131314; color: #fff; font-size: 15px; font-weight: 600; }
 
 /* ---------- Avisos ---------- */
-.toasts { position: fixed; z-index: 11; right: 12px; top: 70px; display: grid; gap: 8px; width: min(350px, calc(100vw - 24px)); pointer-events: none; }
+.toasts { position: fixed; z-index: 11; left: 12px; right: 12px; top: 66px; margin-inline: auto; display: grid; gap: 8px; width: min(350px, calc(100vw - 24px)); pointer-events: none; }
 .toast { display: flex; align-items: stretch; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 12px 36px #000000a6; pointer-events: auto; animation: toast 0.4s var(--spring) both; }
 @keyframes toast { from { transform: translateX(60px); opacity: 0; } }
 .toast-text { flex: 1; min-width: 0; padding: 12px 4px 12px 18px; text-align: left; line-height: 1.25; overflow-wrap: anywhere; }
@@ -355,7 +359,6 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .member .strip { grid-column: 1 / 3; }
   .member .pick { grid-column: 3; grid-row: 1; }
   .member-acts { grid-column: 3; }
-  .role-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .role-head, .config-row { grid-template-columns: 1fr 1fr; }
   .squad { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
   .squad-acts { grid-column: 1 / -1; }
@@ -366,7 +369,6 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .config-company { grid-column: 1 / -1; }
   .config-away { grid-template-columns: 1fr 1fr; align-items: end; }
   .config-say { min-height: 150px; }
-  .toasts { right: 18px; top: 78px; }
   .account-menu { right: 12px; }
   .desk-top .state { display: block; }
   .desk-tool > span { display: inline; }
@@ -399,6 +401,10 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .account-text small { color: var(--low); font-size: 15px; font-weight: 500; }
   .account-menu { left: 14px; right: auto; bottom: 86px; transform-origin: 20% 100%; }
 
+  /* Perto da conta, no canto que costuma estar livre. */
+  .toasts { left: 250px; right: auto; top: auto; bottom: 18px; width: 330px; margin: 0; }
+  .plat--thin .toasts { left: 102px; }
+
   /* Recolhido: só os ícones. O nome vira a dica ao lado. */
   .app-menu--thin .menu-top > span { display: none; }
   .app-menu--thin .menu-top { justify-content: center; padding: 0; }
@@ -409,7 +415,7 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .app-menu--thin button:is(:hover, :focus-visible) > :is(.menu-name, .account-text) { opacity: 1; transform: none; }
   .app-menu--thin .account-me[aria-expanded="true"] .account-text { opacity: 0; }
 
-  .member { grid-template-columns: auto minmax(0, 1fr) auto 236px auto; gap: 18px; padding: 14px 18px; }
+  .member { grid-template-columns: auto minmax(0, 1fr) 183px 226px 232px; gap: 18px; padding: 14px 18px; }
   .member .strip, .member .pick, .member-acts { grid-column: auto; grid-row: auto; }
   .member .strip { width: 183px; flex-wrap: wrap; }
   .strip i { width: 40px; height: 32px; }
@@ -425,13 +431,18 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .squad-acts { grid-column: auto; }
   .config { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
   .config .card { padding: 20px; }
-  .config-me, .config-apps, .config-alerts { grid-column: 1 / 3; }
-  .config-company { grid-column: 3 / 6; grid-row: 1 / 4; }
+  .config-me { grid-area: 1 / 1 / 2 / 3; }
+  .config-apps { grid-area: 2 / 1 / 4 / 3; }
+  .config-company { grid-area: 1 / 3 / 3 / 6; }
+  .config-alerts { grid-area: 3 / 3 / 4 / 6; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .config-alerts > h3 { grid-column: 1 / 3; align-self: center; }
+  .config-alerts > .act { grid-area: 1 / 3; }
   .chats { grid-template-columns: 330px minmax(0, 1fr); height: 100%; }
   .chats--open .inbox, .chats:not(.chats--open) .desk { display: block; }
   .chats .desk { display: flex !important; height: 100%; }
   .desk-back { display: none; }
   .desk-acts > .act--main { justify-self: end; }
+  .models { flex-wrap: wrap; }
   .bot { grid-template-columns: 150px 1fr auto; column-gap: 22px; padding: 14px 20px 14px 14px; }
   .bot-face { grid-row: 1 / 3; height: 150px; }
   .bot-face .robot { width: 140px; margin-top: 12px; }
