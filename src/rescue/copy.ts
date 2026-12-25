@@ -15,7 +15,7 @@ const pt = {
   scene: "Ilustração: um bairro alagado ao amanhecer, com a água na altura das janelas. Dois barcos passam entre os telhados, um deles com uma lanterna acesa.",
   daysTitle: "Três dias de maio",
   days: [
-    ["5 de maio", "2h15", "O primeiro commit."],
+    ["5 de maio", "2h15", "O primeiro código é salvo."],
     ["5 de maio", "5h42", "Dá para filtrar a lista."],
     ["5 de maio", "17h09", "Cada cartão ganha uma conversa."],
     ["6 de maio", "14h52", "O cartão diz quando foi atualizado."],
@@ -72,7 +72,7 @@ const en: RescueCopy = {
   scene: "Illustration: a flooded neighborhood at dawn, with water up to the windows. Two boats pass between the roofs, one of them with a light on.",
   daysTitle: "Three days in May",
   days: [
-    ["May 5", "2:15 am", "The first commit."],
+    ["May 5", "2:15 am", "The first code is saved."],
     ["May 5", "5:42 am", "The list can be filtered."],
     ["May 5", "5:09 pm", "Each card gets a conversation."],
     ["May 6", "2:52 pm", "The card says when it was updated."],

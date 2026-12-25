@@ -287,7 +287,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .person-main:focus-visible::after { outline: 4px solid #0b5cff; outline-offset: 7px; }
 .person-links a:hover { transform: scale(1.05) rotate(-1.5deg); }
 /* Mais quieto que o resto: o assunto é sério. */
-.rescue { position: relative; display: grid; margin-top: 16px; border-radius: 32px; overflow: hidden; background: linear-gradient(#142c3a, #1d3d4c 40%, #55616c 62%, #d9a07a 86%); color: #fff; }
+.rescue { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 16px; border-radius: 32px; overflow: hidden; background: linear-gradient(#142c3a, #1d3d4c 40%, #55616c 62%, #d9a07a 86%); color: #fff; }
 .rescue::after { content: ""; position: absolute; inset: auto -10% 0; height: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q60-4 120 10t120 0v34H0z' fill='%2312323b'/%3E%3C/svg%3E") 0 0 / 240px 100%; animation: tide 12s linear infinite; }
 @keyframes tide { to { background-position-x: 240px; } }
 .rescue-text { display: grid; gap: 10px; padding: 24px 22px 0; }
@@ -298,7 +298,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .rescue-go a:first-child { background: #f4c98f; color: #0b1a22; }
 .rescue-go a:hover { transform: translateY(-3px); }
 .rescue-go a:focus-visible { outline-color: #fff; }
-.rescue-boat { width: 440px; max-width: 124%; margin: 8px 0 14px -40px; animation: afloat 5s ease-in-out infinite alternate; transform-origin: 70% 90%; }
+.rescue-boat { justify-self: end; width: 440px; margin: 8px 14px 14px 0; animation: afloat 5s ease-in-out infinite alternate; transform-origin: 70% 90%; }
 .rescue-boat svg { display: block; width: 100%; height: auto; overflow: visible; }
 @keyframes afloat { from { transform: translateY(-3%) rotate(-1.2deg); } to { transform: translateY(3%) rotate(1.4deg); } }
 
@@ -392,7 +392,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
   .people { grid-template-columns: 1fr 1fr; }
   .rescue { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
   .rescue-text { align-self: center; padding: 34px 0 60px 36px; }
-  .rescue-boat { width: min(560px, 100%); max-width: none; margin: 30px 0 14px auto; padding-right: 24px; }
+  .rescue-boat { width: min(560px, 100%); margin: 30px 24px 14px 0; }
   .panel-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; }
   .panel-top .big-button { margin-top: 0; }
   .week-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }

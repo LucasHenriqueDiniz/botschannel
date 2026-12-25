@@ -25,7 +25,10 @@ export function Hour({ at }: { at: number }) {
       {s.moon && <circle cx={s.x + 8} cy={s.y - 5} r="15" fill="#152a3a" />}
       <g fill={s.roof}>
         <path d="M-6 134l28-38h62l28 38v40H-6zM196 140l22-30h70l26 30v34H196z" />
-        <path d="M150 134V72h5v62zM136 80h33v5h-33z" />
+        <path d="M148 134V96h8v38z" />
+        <circle cx="140" cy="92" r="17" />
+        <circle cx="162" cy="86" r="19" />
+        <circle cx="152" cy="74" r="15" />
       </g>
       <path d="M0 130q38-7 75 0t75 0 75 0 75 0v50H0z" fill={s.water} />
       <g className="hour-boat">

@@ -24,6 +24,7 @@ export function Rescue() {
       </header>
       <main>
         <section className="dawn">
+          <Clouds />
           <div className="wrap">
             <div className="dawn-text">
               <h1>{c.name}</h1>
@@ -77,6 +78,15 @@ export function Rescue() {
     </div>
   );
 }
+
+/** As últimas nuvens da chuva, que passam devagar. */
+const Clouds = () => (
+  <svg className="clouds" viewBox="0 0 800 300" aria-hidden="true">
+    <path d="M420 96q4-34 40-34 14-30 50-26 34-22 62 8 40-6 46 26 38 0 38 26z" />
+    <path d="M40 214q0-22 26-24 10-22 38-18 24-18 46 4 30-4 34 18 26 2 26 20z" />
+    <path d="M560 236q2-26 32-28 14-24 44-18 32-20 58 6 36-4 40 22 30 0 32 18z" />
+  </svg>
+);
 
 /** Cada horário tem o céu daquela hora por cima da mesma água. */
 const Days = ({ c }: { c: RescueCopy }) => (

@@ -23,7 +23,13 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
 .dawn-text > p:not(.rs-go) { font-size: clamp(20px, 1.7vw, 24px); font-weight: 500; line-height: 1.35; }
 .dawn-text .rs-go { margin-top: 6px; }
 
-.flood { position: relative; }
+.clouds { position: absolute; z-index: 1; top: 56px; right: 0; width: min(62%, 1000px); height: auto; fill: #6d8a96; opacity: 0.32; overflow: visible; }
+.clouds path { animation: cloud 40s ease-in-out infinite alternate; }
+.clouds path:nth-child(2) { animation-duration: 58s; }
+.clouds path:nth-child(3) { animation-duration: 50s; animation-direction: alternate-reverse; }
+@keyframes cloud { from { transform: translateX(34px); } to { transform: translateX(-60px); } }
+
+.flood { position: relative; margin-top: -24px; }
 .flood-in { container-type: inline-size; position: relative; left: 50%; width: max(100%, 1080px); aspect-ratio: 1600 / 520; transform: translateX(-50%); }
 .flood-in > * { position: absolute; }
 .flood-street { inset: 0; width: 100%; height: 100%; }
@@ -44,14 +50,13 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
 .beam { transform-box: fill-box; transform-origin: 100% 50%; animation: sweep 9s ease-in-out infinite alternate; }
 @keyframes sweep { from { transform: rotate(5deg); } to { transform: rotate(-7deg); } }
 
-/* Brilho do sol na água, embaixo da torre. */
-.glints { left: 53%; bottom: 5cqw; width: 14%; height: 6cqw; }
-.glints i { position: absolute; height: 0.42cqw; border-radius: 1cqw; background: #ffd9a0; animation: glint 4s ease-in-out infinite alternate; }
+/* Brilho do sol na água, entre os dois barcos. */
+.glints { left: 62%; bottom: 8.4cqw; width: 9%; height: 3.4cqw; }
+.glints i { position: absolute; height: 0.3cqw; border-radius: 1cqw; background: #ffd9a0; animation: glint 4s ease-in-out infinite alternate; }
 .glints i:nth-child(1) { left: 24%; top: 0; width: 52%; }
-.glints i:nth-child(2) { left: 8%; top: 20%; width: 60%; animation-delay: -1s; }
-.glints i:nth-child(3) { left: 32%; top: 40%; width: 58%; animation-delay: -2.2s; }
-.glints i:nth-child(4) { left: 14%; top: 60%; width: 44%; animation-delay: -3s; }
-.glints i:nth-child(5) { left: 38%; top: 80%; width: 34%; animation-delay: -1.7s; }
+.glints i:nth-child(2) { left: 4%; top: 28%; width: 60%; animation-delay: -1s; }
+.glints i:nth-child(3) { left: 36%; top: 56%; width: 58%; animation-delay: -2.2s; }
+.glints i:nth-child(4) { left: 18%; top: 84%; width: 40%; animation-delay: -3s; }
 @keyframes glint { from { transform: scaleX(0.7); opacity: 0.35; } to { transform: none; opacity: 0.85; } }
 
 /* ---------- Os três dias ---------- */
@@ -66,7 +71,9 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
 .days-note { margin-top: 18px; color: #b9cdd0; font-size: 16px; }
 
 /* ---------- A reconstrução ---------- */
-.how { padding-block: 60px 72px; background: linear-gradient(#f0b27a, #f4c98f 40%, #cfe3e0); }
+/* A água dos três dias termina em onda sobre a manhã. */
+.how::before { content: ""; position: absolute; inset: -1px 0 auto; height: clamp(34px, 4vw, 60px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0h1600v30Q1400 62 1200 30T800 30 400 30 0 30z' fill='%230e2730'/%3E%3C/svg%3E") 50% / 100% 100%; }
+.how { position: relative; padding-block: clamp(84px, 9vw, 116px) 72px; background: linear-gradient(#f0b27a, #f4c98f 40%, #cfe3e0); }
 .how-text { display: grid; gap: 18px; }
 .how-text > div { display: grid; gap: 12px; font-size: 20px; font-weight: 500; }
 .how-made { margin-top: 20px; font-weight: 600; }
@@ -108,7 +115,7 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
 .file .sheet-in { display: grid; gap: 14px; padding: 22px 20px 20px; }
 .file h2 { font-size: 38px; }
 .file h3 { margin-top: 4px; }
-.file-who { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr); align-items: center; gap: 18px; line-height: 1.35; font-weight: 500; }
+.file-who { display: grid; grid-template-columns: clamp(110px, 32vw, 170px) minmax(0, 1fr); align-items: center; gap: 18px; line-height: 1.35; font-weight: 500; }
 .file-who .tag { margin-bottom: 6px; }
 .file-say { display: grid; gap: 9px; }
 .file-say li { padding: 11px 15px 13px; border-radius: 6px 20px 20px 20px; background: #fff; line-height: 1.35; }
@@ -119,7 +126,7 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
 /* ---------- A rua seca ---------- */
 .after { overflow: clip; padding-top: 24px; background: linear-gradient(#cfe3e0, #eadfc4 80%); }
 .after-text { display: grid; gap: 18px; }
-.after-text > div { display: grid; gap: 20px; max-width: 640px; font-size: 20px; font-weight: 500; }
+.after-text > div { display: grid; gap: 20px; max-width: 580px; font-size: 20px; font-weight: 500; }
 .dry { margin-top: -10px; }
 .dry svg { display: block; position: relative; left: 50%; width: max(100%, 1080px); height: auto; transform: translateX(-50%); }
 .rs-end { background: #4a3626; color: #fff; padding-block: 20px 26px; font-weight: 500; }
@@ -129,10 +136,14 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
   .boat--near { left: 15%; width: 46%; bottom: 2.2cqw; }
   .boat--far { left: 56.5%; width: 12%; }
   .flood-sun { left: 58%; }
+  .clouds { top: 330px; width: 130%; }
+  .rs-go a { padding: 0 16px; }
+  .rs-go { gap: 8px; }
 }
 @media (min-width: 700px) {
   .board-in { padding: 22px; }
   .board-find { grid-template-columns: 2fr 1fr 1fr; }
+  .board-name { grid-column: auto; }
   .cards { grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .days ol { grid-template-columns: 1fr 1fr; }
   .file .sheet-in { padding: 26px 28px 26px; }
@@ -143,10 +154,11 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
   .days li > div { padding-inline: 8px; }
   .hour { height: auto; aspect-ratio: 300 / 180; min-height: 0; border-radius: 22px; }
   .days-when b { font-size: 40px; }
-  .how-text, .after-text { grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; }
+  .how-text { grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; }
+  .flood, .dry { margin-top: -70px; }
+  .after-text { position: relative; z-index: 1; }
   .board-find { grid-template-columns: 2fr 1.1fr 1fr auto; align-items: end; }
   .board-status { grid-column: auto; }
   .board-status button { min-height: 42px; padding: 0 14px; }
   .board-in { padding: 26px; }
-  .dry { margin-top: -90px; }
 }

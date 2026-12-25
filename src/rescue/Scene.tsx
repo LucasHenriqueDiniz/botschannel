@@ -70,10 +70,17 @@ const Behind = ({ look }: { look: Look }) => (
     </g>
   </>
 );
+/** Postes em T, com os isoladores em cima, para não parecerem cruzes. */
+const POLES = [[384, 130], [628, 112], [1058, 124], [1524, 132]];
 const Wires = ({ look }: { look: Look }) => (
-  <g fill="none" stroke={look.pole}>
-    <path d="M384 500V120M628 500V104M1058 500V116M1524 500V124M362 140h44M606 124h44M1036 136h44M1502 144h44" strokeWidth="9" strokeLinecap="round" />
-    <path d="M-20 150q200 60 384-8 120 52 244-18 210 80 430 12 230 80 466 8 60 20 116 10M-20 166q200 60 424-8 120 50 244-18 200 80 430 12 230 80 466 8" strokeWidth="2.5" opacity="0.7" />
+  <g fill="none" stroke={look.pole} strokeLinecap="round">
+    {POLES.map(([x, y]) => (
+      <path key={x} d={`M${x} 500V${y}M${x - 30} ${y}h60M${x - 20} ${y + 22}h40`} strokeWidth="8" />
+    ))}
+    {POLES.map(([x, y]) => (
+      <path key={x} d={`M${x - 26} ${y - 5}v-8M${x} ${y - 5}v-8M${x + 26} ${y - 5}v-8`} strokeWidth="6" />
+    ))}
+    <path d="M-20 140q200 60 378 -23M410 117q100 46 192 -18M654 99q190 86 378 12M1084 111q220 84 414 8M1550 119q40 16 70 8M-20 172q200 56 384 -20M404 152q110 46 204 -18M648 134q200 82 390 12M1078 146q220 84 426 8" strokeWidth="2.4" opacity="0.7" />
   </g>
 );
 
@@ -98,7 +105,7 @@ export function Flood({ label }: { label: string }) {
         </svg>
         <i className="swell swell--far" />
         <span className="glints">
-          <i /><i /><i /><i /><i />
+          <i /><i /><i /><i />
         </span>
         <span className="boat boat--far">
           <Canoe />
@@ -121,14 +128,16 @@ export function Dry({ label }: { label: string }) {
         <Wires look={DAY} />
         <Row look={DAY} />
         {/* A marca da água: barro até onde ela chegou. */}
-        <g fill="#7a5638">
-          {HOUSES.map(([x, w]) => (
-            <g key={x}>
-              <path d={`M${x} ${WATER}h${w}v200h${-w}z`} opacity="0.34" />
-              <path d={`M${x} ${WATER - 3}q${w / 4} 6 ${w / 2} 0t${w / 2} 0v8q${-w / 4} 6 ${-w / 2} 0t${-w / 2} 0z`} opacity="0.75" />
-            </g>
-          ))}
-        </g>
+        <defs>
+          <linearGradient id="mud" x2="0" y2="1">
+            <stop stopColor="#6b4a2f" stopOpacity="0.62" />
+            <stop offset="0.12" stopColor="#7a5638" stopOpacity="0.4" />
+            <stop offset="1" stopColor="#7a5638" stopOpacity="0.3" />
+          </linearGradient>
+        </defs>
+        {HOUSES.map(([x, w]) => (
+          <path key={x} d={`M${x} ${WATER}q${w / 4} -9 ${w / 2} 0t${w / 2} 0V${GROUND}h${-w}z`} fill="url(#mud)" />
+        ))}
         <path d="M0 496h1600v64H0z" fill="#b99f7c" />
         <path d="M0 496h1600v8H0z" fill="#8d7353" />
         <path d="M80 532h120M420 540h90M760 530h150M1120 541h100M1400 532h120" stroke="#a0855f" strokeWidth="7" strokeLinecap="round" />
@@ -136,8 +145,8 @@ export function Dry({ label }: { label: string }) {
         <path d="M1096 356q104 26 200 0" fill="none" stroke="#5b5348" strokeWidth="3" />
         <path d="M1120 361h36v46h-36zM1236 361h30v54h-30z" fill="#fff7e8" />
         <path d="M1172 367h46v40h-46z" fill="#c4573f" />
-        {/* O barco, parado na calçada */}
-        <g transform="translate(690 432) scale(0.62)">
+        {/* O barco, parado na rua */}
+        <g transform="translate(700 478) scale(0.62)">
           <path d="M14 14l280 6q-4 56-34 58H76q-44-4-62-64z" fill="#aeb9b8" />
           <path d="M20 32q92 10 272 6l-3 14q-150 6-262-2z" fill="#c4573f" />
           <path d="M14 14l280 6-1 8-276-6z" fill="#dfe5e2" />
