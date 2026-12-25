@@ -75,11 +75,11 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .node-flash { stroke: #fff; }
 .node.here .node-flash { stroke-opacity: 1; }
 .records-box { fill: #253745; stroke: #1e191b; transition: stroke 0.2s; }
+.records-feet { stroke: #1e191b; }
 .records--lit .records-box { stroke: var(--sun); }
 .record { transform-box: fill-box; transform-origin: center; transition: transform 0.35s var(--spring); }
 .record rect { fill: #41586a; transition: fill 0.2s; }
 .record text { fill: #fff; }
-.record path { stroke: #1e191b; }
 .record--lit { transform: translateX(-9px) scale(1.04); }
 .record--lit rect { fill: var(--sun); stroke: #1e191b; stroke-width: 3; }
 .record--lit text { fill: #1e191b; }
@@ -174,7 +174,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .stage--tall .flow { inset: auto calc(14 * var(--u)) 0; width: calc(362 * var(--u)); height: calc(150 * var(--u)); overflow: hidden; border: calc(5 * var(--u)) solid var(--ink); border-radius: calc(24 * var(--u)); background: #131314 radial-gradient(#3b3d42 2.2px, transparent 2.6px) 0 0 / 24px 24px; }
 .stage--tall .node-box { fill: #26282e; stroke: #4a4d55; }
 .stage--tall .node-flash { stroke: var(--app); }
-.stage--tall .records-box { stroke: #4a4d55; }
+.stage--tall :is(.records-box, .records-feet) { stroke: #4a4d55; }
 .stage--tall .records--lit .records-box { stroke: var(--sun); }
 .stage--tall::before { content: ""; position: absolute; left: 50%; bottom: calc(144 * var(--u)); width: calc(22 * var(--u)); height: calc(26 * var(--u)); translate: -50% 0; background: var(--app); border-inline: calc(4 * var(--u)) solid var(--ink); }
 .tabs { position: absolute; inset: 0 calc(62 * var(--u)) auto; display: flex; gap: calc(4 * var(--u)); }

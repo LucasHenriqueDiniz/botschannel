@@ -434,7 +434,7 @@ function Records({ c, wide, lit }: { c: Copy; wide: boolean; lit: Area | null })
   const size = wide ? 13.5 : 12.5;
   return (
     <g className={lit ? "records records--lit" : "records"}>
-      <path d={`M${left + 26} ${top + h}v7M${-left - 26} ${top + h}v7`} stroke="#1e191b" strokeWidth="12" strokeLinecap="round" />
+      <path d={`M${left + 26} ${top + h}v7M${-left - 26} ${top + h}v7`} className="records-feet" strokeWidth="12" strokeLinecap="round" />
       <rect className="records-box" x={left} y={top} width={w} height={h} rx="16" strokeWidth="4" />
       <text x={left + 13} y={top + (wide ? 24 : 20)} fontSize={wide ? 17 : 14} fontWeight="800" fill="#fff">
         {c.flow.db}
@@ -447,12 +447,10 @@ function Records({ c, wide, lit }: { c: Copy; wide: boolean; lit: Area | null })
             <text x={left + 18} y={y + l.opt / 2 + size * 0.34} fontSize={size} fontWeight="700">
               {c.people[area][0]}
             </text>
-            {wide ? (
+            {wide && (
               <text x={-left - 18} y={y + l.opt / 2 + size * 0.34} textAnchor="end" fontSize="12.5" fontWeight="500">
                 {c.areas[area]}
               </text>
-            ) : (
-              <path d={`M${-left - 27} ${y + l.opt / 2}h7`} strokeWidth="4" strokeLinecap="round" />
             )}
           </g>
         );
