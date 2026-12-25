@@ -1,5 +1,5 @@
-// Todo o texto da página, em português e inglês.
-// Fatos: só o que está nos repositórios do Bots Channel e no portfólio público do Lucas.
+// Todo o texto do site, em português e inglês. O da plataforma de exemplo fica em src/platform/copy.ts.
+// Fatos: só o que está no site antigo, nos repositórios do Bots Channel e nos perfis públicos da equipe.
 
 export type Lang = "pt" | "en";
 
@@ -7,18 +7,19 @@ export type Area = "math" | "physics" | "chemistry" | "biology" | "astronomy";
 export const AREAS: Area[] = ["math", "physics", "chemistry", "biology", "astronomy"];
 
 const pt = {
-  title: "Bots Channel, 2024: registro de uma empresa encerrada",
-  closed: "Encerrada em 2024",
+  title: "Bots Channel: um fluxo para WhatsApp, Telegram e Instagram",
+  notice: "O Bots Channel encerrou as atividades em dezembro de 2024. Obrigado a quem conversou com a gente.",
+  enter: "Entrar",
   skip: "Pular para o conteúdo",
   langLabel: "Idioma",
   navLabel: "Partes da página",
-  nav: { conversa: "Conversa", caminho: "Caminho", editor: "Editor", painel: "Painel", historia: "História", quem: "Quem fez" },
+  nav: { caminho: "Como funciona", editor: "Editor", painel: "Painel", usos: "Para quem", equipe: "Equipe" },
   hero: {
     title: ["Um fluxo,", "três aplicativos."],
-    lead: "O Bots Channel automatizava conversas. Funcionou em 2024 e encerrou.",
-    hintWide: "Toque numa resposta em qualquer celular e veja os três responderem juntos.",
-    hintTall: "Toque e os três respondem juntos.",
-    note: "O fluxo é o exemplo que abria no editor original: a assistente do Include Gurias, projeto da UERGS. As cientistas foram escolhidas para este registro.",
+    lead: "Crie seu atendente virtual sem programar, para WhatsApp, Telegram e Instagram.",
+    hintWide: "Toque numa resposta: o bloco que fala acende. Troque de celular: o fluxo é o mesmo.",
+    hintTall: "Toque numa resposta e veja o bloco falar.",
+    note: "Fluxo de exemplo: a assistente do Include Gurias, projeto da UERGS.",
     front: "Trazer para a frente"
   },
   chat: {
@@ -73,7 +74,7 @@ const pt = {
   },
   path: {
     title: "O caminho de uma mensagem",
-    lead: "As conversas passavam por funções na AWS. Elas dormiam e só acordavam quando alguém escrevia.",
+    lead: "As mensagens passam por funções na AWS. Elas dormem e só acordam quando alguém escreve.",
     button: "Mandar mensagem",
     drawers: ["fluxos", "usuários", "execuções"],
     steps: [
@@ -84,8 +85,8 @@ const pt = {
     ]
   },
   studio: {
-    title: "O editor era de montar",
-    lead: "Cada fala do robô era um bloco. Encaixe alguns e veja a conversa mudar no celular.",
+    title: "Monte a conversa em blocos",
+    lead: "Cada fala do robô é um bloco. Encaixe alguns e veja a conversa mudar no celular.",
     blocks: { message: "Mensagem", choice: "Escolha", menu: "Menu", link: "Link", media: "Mídia" },
     add: "Encaixar bloco",
     remove: "Tirar bloco",
@@ -102,95 +103,65 @@ const pt = {
       link: "Veja mais no site",
       media: "robo.png"
     },
-    photoAlt: "Tela original do editor: um bloco de início ligado a um bloco de mensagem e a um bloco de fim, com um emulador de conversa ao lado.",
-    photo: "Tela original do editor, abril de 2024"
+    photoAlt: "Tela do editor: um bloco de início ligado a um bloco de mensagem e a um bloco de fim, com um emulador de conversa ao lado.",
+    photo: "O editor de fluxos do Bots Channel"
   },
   panel: {
-    title: "O painel",
-    lead: "Aqui a equipe via e respondia as conversas. O menu e os nomes vêm do código de 2024. O desenho foi refeito, e as pessoas e os números são de mentira. Pode mexer.",
-    tag: "Exemplo",
-    tagText: "dados de mentira",
-    menu: "Menu do painel",
-    tabs: { overview: "Visão geral", chats: "Chats", bots: "Bots" },
+    title: "Um painel para a equipe",
+    lead: "Veja quem espera, assuma a conversa e responda, venha ela do WhatsApp, do Telegram ou do Instagram.",
+    enter: "Entrar na plataforma",
+    tag: "Demonstração",
+    tagText: "dados fictícios",
     status: { waiting: "Esperando", active: "Ativo", history: "Histórico" },
     open: "Abrir",
     chart: "Mensagens por dia",
     chartHint: "Toque num aplicativo para ligar ou desligar. Toque num dia para ver os números.",
     days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Hoje"],
     day: "Dia",
-    total: "Total",
     none: "Ligue um aplicativo para ver as mensagens.",
     botsOn: "Bots ligados",
     of: "de",
     manage: "Ligar ou desligar",
-    empty: "Nenhuma conversa aqui.",
-    choose: "Escolha uma conversa.",
-    back: "Voltar",
-    take: "Assumir conversa",
-    close: "Fechar conversa",
-    reopen: "Reabrir",
-    templates: "Modelos",
-    templatesHint: "Toque num modelo para enviar",
-    took: "Você assumiu a conversa",
-    closed: "Conversa fechada",
-    reopened: "Conversa reaberta",
-    replies: ["Oi! Eu sou da equipe.", "Já estou vendo isso.", "Pronto! Mais alguma coisa?"],
-    answers: ["Oi! Que bom.", "Certo, eu espero.", "Não, era só isso. Valeu!"],
-    people: [
-      ["Ana", "Oi, vocês abrem no sábado?", "Oi, Ana! Vou chamar alguém da equipe."],
-      ["Bruno", "Quero trocar o horário de amanhã.", "Certo. Uma pessoa já te responde."],
-      ["Carla", "O link não abriu aqui.", "Passei para a equipe.", "Oi, Carla! Te mandei outro link."],
-      ["Davi", "Dá para falar com uma pessoa?", "Dá, sim. Só um instante.", "Oi, Davi! Estou aqui."],
-      ["Elisa", "Deu certo, valeu!", "Que bom! Até mais."],
-      ["Fábio", "Qual é o endereço?", "Te mandei o mapa."]
-    ],
-    bots: [
-      ["Boas-vindas", "Recebe quem chega e mostra as opções."],
-      ["Dúvidas", "Responde as perguntas que mais aparecem."],
-      ["Fora do horário", "Avisa quando a equipe volta."]
-    ],
-    on: "Ligado",
-    off: "Dormindo",
-    noApp: "Sem aplicativo"
+    bots: ["Boas-vindas", "Dúvidas", "Fora do horário"]
   },
-  story: {
-    title: "A empresa, contada como um fluxo",
+  uses: {
+    title: "Para cada tipo de conversa",
     items: [
-      ["Janeiro de 2024", "A empresa começa em Porto Alegre."],
-      ["12 de fevereiro", "Primeiro código da plataforma. Por dentro, ela se chamava Daedalus."],
-      ["25 de março", "O chat passa a funcionar em tempo real."],
-      ["10 de abril", "O site ganha versão em português, com lista de espera para o lançamento."],
-      ["5 de maio", "Nasce o resgate-rs, para procurar pessoas desaparecidas na tragédia do Rio Grande do Sul."],
-      ["Dezembro de 2024", "Encerramos o projeto e o atendimento."]
+      { name: "Atendimento", text: "O robô responde o que mais perguntam. Quando precisa de gente, sua equipe assume.", ask: "Vocês abrem no sábado?", say: "Abrimos, das 9h às 13h.", options: [] as string[] },
+      { name: "Vendas", text: "Ele recebe quem chega, mostra as opções e passa a conversa para quem vende.", ask: "Quero ver os modelos.", say: "Escolha um tipo:", options: ["Tênis", "Botas"] },
+      { name: "Divulgação", text: "Imagens, links e novidades chegam dentro da própria conversa.", ask: "Tem novidade?", say: "Tem! Veja no site:", options: ["Abrir link"] }
     ]
   },
-  end: {
-    title: "Fim da conversa.",
-    text: "Infelizmente, encerramos o projeto e o atendimento em dezembro de 2024. Obrigado a quem conversou com a gente. Esta página fica de lembrança.",
-    made: "Quem fez",
-    lucas: "Cofundador e CTO",
-    gabriel: "Código da plataforma",
+  team: {
+    title: "Quem faz o Bots Channel",
+    lucas: "Co-founder & CTO",
+    gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfólio",
-    left: "O que ficou no GitHub",
-    org: "A organização da empresa",
-    rescue: "Busca de pessoas desaparecidas na tragédia do RS, em 2024. Código aberto.",
-    marks: "WhatsApp, Telegram e Instagram são marcas de seus donos e não têm ligação com esta página."
+    rescue: "Nosso código aberto para procurar pessoas desaparecidas e reunir famílias, feito para a enchente no Rio Grande do Sul.",
+    code: "Ver o código"
+  },
+  end: {
+    title: "Encerramos as atividades.",
+    text: "Infelizmente, o projeto e o atendimento terminaram em dezembro de 2024. A demonstração da plataforma continua aberta.",
+    org: "Bots Channel no GitHub",
+    marks: "WhatsApp, Telegram e Instagram são marcas de seus donos e não têm ligação com o Bots Channel."
   }
 };
 
 const en: typeof pt = {
-  title: "Bots Channel, 2024: record of a closed company",
-  closed: "Closed in 2024",
+  title: "Bots Channel: one flow for WhatsApp, Telegram and Instagram",
+  notice: "Bots Channel closed in December 2024. Thank you to everyone who talked with us.",
+  enter: "Log in",
   skip: "Skip to content",
   langLabel: "Language",
   navLabel: "Page sections",
-  nav: { conversa: "Chat", caminho: "Path", editor: "Editor", painel: "Dashboard", historia: "History", quem: "Who made it" },
+  nav: { caminho: "How it works", editor: "Editor", painel: "Dashboard", usos: "Who it's for", equipe: "Team" },
   hero: {
     title: ["One flow,", "three apps."],
-    lead: "Bots Channel automated conversations. It ran in 2024 and closed.",
-    hintWide: "Tap a reply on any phone and watch all three answer together.",
-    hintTall: "Tap and all three answer together.",
-    note: "This is the sample flow that opened in the original editor: the assistant for Include Gurias, a UERGS project. The scientists were chosen for this record.",
+    lead: "Build your virtual assistant without code, for WhatsApp, Telegram and Instagram.",
+    hintWide: "Tap a reply: the block that speaks lights up. Switch phones: the flow is the same.",
+    hintTall: "Tap a reply and watch the block speak.",
+    note: "Sample flow: the assistant for Include Gurias, a UERGS project.",
     front: "Bring to front"
   },
   chat: {
@@ -245,7 +216,7 @@ const en: typeof pt = {
   },
   path: {
     title: "The path of a message",
-    lead: "Conversations ran through functions on AWS. They slept and only woke up when someone wrote.",
+    lead: "Messages run through functions on AWS. They sleep and only wake up when someone writes.",
     button: "Send a message",
     drawers: ["flows", "users", "runs"],
     steps: [
@@ -256,8 +227,8 @@ const en: typeof pt = {
     ]
   },
   studio: {
-    title: "The editor was made of blocks",
-    lead: "Each line the robot said was a block. Snap a few in and watch the conversation change on the phone.",
+    title: "Build the conversation with blocks",
+    lead: "Each line the robot says is a block. Snap a few in and watch the conversation change on the phone.",
     blocks: { message: "Message", choice: "Choice", menu: "Menu", link: "Link", media: "Media" },
     add: "Snap in block",
     remove: "Remove block",
@@ -274,79 +245,48 @@ const en: typeof pt = {
       link: "See more on the site",
       media: "robot.png"
     },
-    photoAlt: "Original editor screen: a start block linked to a message block and an end block, with a chat emulator on the side.",
-    photo: "Original editor screen, April 2024"
+    photoAlt: "Editor screen: a start block linked to a message block and an end block, with a chat emulator on the side.",
+    photo: "The Bots Channel flow editor"
   },
   panel: {
-    title: "The dashboard",
-    lead: "This is where the team saw and answered conversations. The menu and names come from the 2024 code. The design was redone, and the people and numbers are made up. Try it.",
-    tag: "Sample",
+    title: "One dashboard for the team",
+    lead: "See who is waiting, take the conversation and reply, whether it came from WhatsApp, Telegram or Instagram.",
+    enter: "Enter the platform",
+    tag: "Demo",
     tagText: "made-up data",
-    menu: "Dashboard menu",
-    tabs: { overview: "Overview", chats: "Chats", bots: "Bots" },
     status: { waiting: "Waiting", active: "Active", history: "History" },
     open: "Open",
     chart: "Messages per day",
     chartHint: "Tap an app to turn it on or off. Tap a day to see the numbers.",
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Today"],
     day: "Day",
-    total: "Total",
     none: "Turn an app on to see the messages.",
     botsOn: "Bots on",
     of: "of",
     manage: "Turn on or off",
-    empty: "No conversations here.",
-    choose: "Pick a conversation.",
-    back: "Back",
-    take: "Take conversation",
-    close: "Close conversation",
-    reopen: "Reopen",
-    templates: "Templates",
-    templatesHint: "Tap a template to send it",
-    took: "You took the conversation",
-    closed: "Conversation closed",
-    reopened: "Conversation reopened",
-    replies: ["Hi! I'm from the team.", "I'm looking into it.", "Done! Anything else?"],
-    answers: ["Hi! Great.", "Sure, I'll wait.", "No, that was all. Thanks!"],
-    people: [
-      ["Ana", "Hi, are you open on Saturday?", "Hi, Ana! I'll call someone from the team."],
-      ["Bruno", "I want to change tomorrow's time.", "Sure. Someone will answer you soon."],
-      ["Carla", "The link didn't open here.", "I passed it on to the team.", "Hi, Carla! I sent you another link."],
-      ["Davi", "Can I talk to a person?", "Yes, you can. Just a moment.", "Hi, Davi! I'm here."],
-      ["Elisa", "It worked, thanks!", "Great! See you."],
-      ["Fábio", "What's the address?", "I sent you the map."]
-    ],
-    bots: [
-      ["Welcome", "Greets people and shows the options."],
-      ["Questions", "Answers what people ask the most."],
-      ["After hours", "Tells when the team is back."]
-    ],
-    on: "On",
-    off: "Asleep",
-    noApp: "No app"
+    bots: ["Welcome", "Questions", "After hours"]
   },
-  story: {
-    title: "The company, told as a flow",
+  uses: {
+    title: "For every kind of conversation",
     items: [
-      ["January 2024", "The company starts in Porto Alegre, Brazil."],
-      ["February 12", "First code of the platform. Inside the team, it was called Daedalus."],
-      ["March 25", "The chat starts working in real time."],
-      ["April 10", "The site gets a Portuguese version, with a waiting list for the launch."],
-      ["May 5", "We start resgate-rs, to look for people missing in the Rio Grande do Sul floods."],
-      ["December 2024", "We close the project and the support."]
+      { name: "Support", text: "The robot answers what people ask the most. When it takes a person, your team steps in.", ask: "Are you open on Saturday?", say: "Yes, from 9 am to 1 pm.", options: [] },
+      { name: "Sales", text: "It greets people, shows the options and hands the conversation to whoever sells.", ask: "I want to see the models.", say: "Pick a type:", options: ["Sneakers", "Boots"] },
+      { name: "Marketing", text: "Pictures, links and news arrive inside the conversation itself.", ask: "Anything new?", say: "Yes! See it on the site:", options: ["Open link"] }
     ]
   },
-  end: {
-    title: "End of conversation.",
-    text: "Sadly, we closed the project and the support in December 2024. Thank you to everyone who talked with us. This page stays as a keepsake.",
-    made: "Who made it",
-    lucas: "Co-founder and CTO",
-    gabriel: "Platform code",
+  team: {
+    title: "Who makes Bots Channel",
+    lucas: "Co-founder & CTO",
+    gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfolio",
-    left: "What stayed on GitHub",
-    org: "The company's organization",
-    rescue: "Search for people missing in the 2024 floods in Rio Grande do Sul, Brazil. Open source.",
-    marks: "WhatsApp, Telegram and Instagram are trademarks of their owners and have no link to this page."
+    rescue: "Our open source code to look for missing people and reunite families, made for the floods in Rio Grande do Sul, Brazil.",
+    code: "See the code"
+  },
+  end: {
+    title: "We have closed.",
+    text: "Sadly, the project and the support ended in December 2024. The platform demo is still open.",
+    org: "Bots Channel on GitHub",
+    marks: "WhatsApp, Telegram and Instagram are trademarks of their owners and have no link to Bots Channel."
   }
 };
 

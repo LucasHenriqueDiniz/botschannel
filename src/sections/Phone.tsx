@@ -8,19 +8,18 @@ import { CHANNELS } from "../lib/flow";
 import type { Msg, Pick, Talk } from "../lib/talk";
 import { Robot } from "../Robot";
 
-type Place = "stand" | "front" | "left" | "right";
-type Props = { ch: Ch; c: Copy; talk: Talk; place: Place; /** É neste celular que a pessoa está mexendo. */ active: boolean; onFront: () => void; onPick: (v: Pick) => void };
+type Place = "front" | "left" | "right";
+type Props = { ch: Ch; c: Copy; talk: Talk; place: Place; onFront: () => void; onPick: (v: Pick) => void };
 
 const pickLabel = (v: Pick, c: Copy): string =>
   AREAS.includes(v as Area) ? c.areas[v as Area] : v === "women" || v === "about" || v === "social" ? c.flow[v] : c.chat[v as "menu" | "another" | "close" | "restart"];
 
-export function Phone({ ch, c, talk, place, active, onFront, onPick }: Props) {
-  const root = useRef<HTMLElement>(null);
+export function Phone({ ch, c, talk, place, onFront, onPick }: Props) {
   const list = useRef<HTMLDivElement>(null);
   const height = useRef(0);
   const used = useRef(false);
   const { id, name } = CHANNELS[ch];
-  const behind = place === "left" || place === "right";
+  const behind = place !== "front";
 
   // A conversa encosta embaixo por transform: sobe deslizando e nada na página muda de lugar.
   useLayoutEffect(() => {
@@ -41,21 +40,22 @@ export function Phone({ ch, c, talk, place, active, onFront, onPick }: Props) {
 
   // Quem escolhe pelo teclado continua na conversa quando as próximas opções chegam.
   useLayoutEffect(() => {
-    if (talk.picks.length && active && used.current && document.activeElement === document.body) list.current!.querySelector("button")?.focus({ preventScroll: true });
-  }, [talk.picks, active]);
+    if (talk.picks.length && !behind && used.current && document.activeElement === document.body) list.current!.querySelector("button")?.focus({ preventScroll: true });
+  }, [talk.picks, behind]);
 
   const pick = (v: Pick) => {
     used.current = true;
     list.current!.ariaLive = "polite";
-    // Em tela baixa, o celular sobe o bastante para a resposta aparecer inteira.
-    const { top, bottom } = root.current!.getBoundingClientRect();
-    const hidden = Math.min(bottom - window.innerHeight + 10, top - 70);
-    if (hidden > 0) window.scrollBy({ top: hidden, behavior: isCalm() ? "instant" : "smooth" });
     onPick(v);
   };
 
+  const raise = () => {
+    used.current = true;
+    onFront();
+  };
+
   return (
-    <section ref={root} className={`phone phone--${id} phone--${place}`} aria-label={`${c.chat.conversation} ${name}`}>
+    <section className={`phone phone--${id} phone--${place}`} aria-label={`${c.chat.conversation} ${name}`}>
       <p className="phone-app">{name}</p>
       <div className="phone-screen" inert={behind}>
         <header className="phone-head">
@@ -93,7 +93,11 @@ export function Phone({ ch, c, talk, place, active, onFront, onPick }: Props) {
           </div>
         </div>
       </div>
-      {behind && <button type="button" className="phone-raise" onClick={onFront} tabIndex={-1} aria-label={`${c.hero.front}: ${name}`} />}
+      {behind && (
+        <button type="button" className="phone-raise" onClick={raise} aria-label={`${c.hero.front}: ${name}`}>
+          <b>{name}</b>
+        </button>
+      )}
     </section>
   );
 }

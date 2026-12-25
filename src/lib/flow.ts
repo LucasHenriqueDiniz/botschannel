@@ -49,86 +49,72 @@ export type Layout = {
   head: number;
   nodes: Record<NodeId, { x: number; y: number; w: number }>;
   edges: Edge[];
-  /** Cabo de cada celular até o START. */
-  cable: (ch: Ch, start: P) => Seg[];
-  /** Onde a mensagem nasce, no celular. */
-  phones: { x: number; y: number }[];
+  /** Onde a mensagem nasce, no celular da frente. */
+  phone: (start: P) => P;
+  /** Cabo do celular da frente até o START. */
+  cable: (start: P) => Seg[];
 };
 
 const optionEdges = (from: NodeId, to: NodeId[]): Edge[] => to.map((t, i) => ({ id: `${from}-${i}`, from, out: i, to: t, in: "left" as Port }));
+
+const LINKS = [...optionEdges("welcome", ["women", "about", "social"]), ...optionEdges("women", ["send", "send", "send", "send", "send"]), { id: "about-end", from: "about", out: "right", to: "end", in: "left" }] satisfies Edge[];
 
 export const WIDE: Layout = {
   name: "wide",
   W: 1400,
   H: 600,
   compact: false,
-  row: 27,
-  opt: 22,
-  head: 32,
+  row: 28,
+  opt: 24,
+  head: 34,
   nodes: {
-    start: { x: 372, y: 74, w: 96 },
-    welcome: { x: 372, y: 236, w: 196 },
-    women: { x: 824, y: 158, w: 190 },
-    about: { x: 824, y: 366, w: 190 },
-    social: { x: 824, y: 508, w: 190 },
-    send: { x: 1058, y: 222, w: 172 },
-    end: { x: 1058, y: 452, w: 84 }
+    start: { x: 672, y: 84, w: 100 },
+    welcome: { x: 672, y: 260, w: 214 },
+    women: { x: 958, y: 146, w: 206 },
+    about: { x: 958, y: 356, w: 206 },
+    social: { x: 958, y: 506, w: 206 },
+    send: { x: 1262, y: 196, w: 206 },
+    end: { x: 1262, y: 452, w: 90 }
   },
   edges: [
     { id: "start", from: "start", out: "bottom", to: "welcome", in: "top" },
-    ...optionEdges("welcome", ["women", "about", "social"]),
-    ...optionEdges("women", ["send", "send", "send", "send", "send"]),
-    { id: "about-end", from: "about", out: "right", to: "end", in: "left" },
+    ...LINKS,
     { id: "social-end", from: "social", out: "right", to: "end", in: "bottom" },
     { id: "send-end", from: "send", out: "bottom", to: "end", in: "top" }
   ],
-  phones: [{ x: 236, y: 120 }, { x: 604, y: 64 }, { x: 1266, y: 46 }],
-  cable: (ch, [x, y]) =>
-    ch === 0
-      ? [[[236, 120], [290, 120], [x - 110, y], [x - 48, y]]]
-      : ch === 1
-        ? [[[604, 70], [604, 24], [x + 130, y], [x + 48, y]]]
-        : [
-            [[1266, 50], [1266, 2], [1200, 4], [1130, 4]],
-            [[1130, 4], [900, 4], [700, 4], [x + 120, 4]],
-            [[x + 120, 4], [x + 40, 4], [x, 8], [x, y - 18]]
-          ]
+  phone: () => [270, 70],
+  cable: ([x, y]) => [
+    [[270, 50], [270, -8], [330, 6], [420, 6]],
+    [[420, 6], [540, 6], [530, y], [x - 50, y]]
+  ]
 };
 
+/** No celular a janela mostra um pedaço do fluxo por vez, e a câmera segue o bloco que fala. */
 export const TALL: Layout = {
   name: "tall",
   W: 390,
-  H: 898,
+  H: 150,
   compact: true,
   row: 24,
-  opt: 20,
+  opt: 18,
   head: 28,
   nodes: {
-    start: { x: 88, y: 532, w: 84 },
-    welcome: { x: 88, y: 636, w: 154 },
-    women: { x: 292, y: 572, w: 164 },
-    about: { x: 202, y: 730, w: 124 },
-    social: { x: 330, y: 730, w: 104 },
-    send: { x: 270, y: 844, w: 196 },
-    end: { x: 66, y: 844, w: 74 }
+    start: { x: 0, y: 0, w: 84 },
+    welcome: { x: 196, y: 0, w: 172 },
+    women: { x: 500, y: -64, w: 176 },
+    about: { x: 500, y: 112, w: 176 },
+    social: { x: 500, y: 252, w: 176 },
+    send: { x: 820, y: -64, w: 196 },
+    end: { x: 1090, y: 40, w: 74 }
   },
   edges: [
-    { id: "start", from: "start", out: "bottom", to: "welcome", in: "top" },
-    { id: "welcome-0", from: "welcome", out: 0, to: "women", in: "left" },
-    { id: "welcome-1", from: "welcome", out: 1, to: "about", in: "top" },
-    { id: "welcome-2", from: "welcome", out: 2, to: "social", in: "top" },
-    { id: "women-all", from: "women", out: "bottom", to: "send", in: "top" },
-    { id: "about-end", from: "about", out: "bottom", to: "end", in: "top" },
-    { id: "social-end", from: "social", out: "bottom", to: "end", in: "right" },
-    { id: "send-end", from: "send", out: "left", to: "end", in: "right" }
+    { id: "start", from: "start", out: "right", to: "welcome", in: "left" },
+    ...LINKS,
+    { id: "social-end", from: "social", out: "right", to: "end", in: "bottom" },
+    { id: "send-end", from: "send", out: "right", to: "end", in: "left" }
   ],
-  phones: [{ x: 70, y: 444 }, { x: 195, y: 454 }, { x: 320, y: 444 }],
-  cable: (ch, [x, y]) =>
-    ch === 0
-      ? [[[62, 434], [62, 484], [x - 10, y - 50], [x - 10, y - 17]]]
-      : ch === 1
-        ? [[[195, 444], [195, 504], [x + 110, y - 8], [x + 42, y - 6]]]
-        : [[[326, 434], [326, 514], [x + 170, y + 8], [x + 42, y + 7]]]
+  phone: ([x, y]) => [x, y - 130],
+  cable: ([x, y]) => [[[x, y - 130], [x, y - 90], [x, y - 50], [x, y - 18]]]
 };
 
 export const nodeHeight = (id: NodeId, l: Layout): number => {
@@ -173,6 +159,3 @@ export const along = (segs: Seg[], t: number): P => {
   const k = (n: 0 | 1) => v * v * v * a[n] + 3 * v * v * u * b[n] + 3 * v * u * u * c[n] + u * u * u * d[n];
   return [k(0), k(1)];
 };
-
-/** O caminho que a escolha `i` do bloco `from` percorre neste desenho. */
-export const edgeFor = (from: NodeId, i: number, l: Layout): string => (from === "women" && l.compact ? "women-all" : `${from}-${i}`);

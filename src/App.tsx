@@ -2,45 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import type { Copy, Lang } from "./lib/copy";
 import { COPY } from "./lib/copy";
 import { isCalm, useWide } from "./lib/env";
+import { useLang } from "./lib/lang";
+import { Langs } from "./Langs";
 import { Logo, Robot } from "./Robot";
 import { Panel } from "./sections/Panel";
 import { Path } from "./sections/Path";
 import { Stage } from "./sections/Stage";
-import { Story } from "./sections/Story";
 import { Studio } from "./sections/Studio";
-
-const saved = {
-  get: () => {
-    try {
-      return localStorage.getItem("lang");
-    } catch {
-      return null; // armazenamento bloqueado pelo navegador
-    }
-  },
-  set: (l: Lang) => {
-    try {
-      localStorage.setItem("lang", l);
-    } catch {
-      // sem armazenamento, a escolha vale só nesta visita
-    }
-  }
-};
-
-const firstLang = (): Lang => {
-  const asked = new URLSearchParams(location.search).get("lang") ?? saved.get();
-  if (asked === "pt" || asked === "en") return asked;
-  return navigator.language.toLowerCase().startsWith("pt") ? "pt" : "en";
-};
+import { Team } from "./sections/Team";
+import { Uses } from "./sections/Uses";
 
 export function App() {
-  const [lang, setLang] = useState<Lang>(firstLang);
+  const [lang, pick] = useLang(COPY);
   const wide = useWide();
   const c = COPY[lang];
-
-  useEffect(() => {
-    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
-    document.title = c.title;
-  }, [lang, c]);
 
   // A página nasce depois do carregamento: um endereço com #painel precisa rolar aqui.
   useEffect(() => {
@@ -74,11 +49,6 @@ export function App() {
     };
   }, []);
 
-  const pick = (l: Lang) => {
-    saved.set(l);
-    setLang(l);
-  };
-
   return (
     <>
       <a className="skip" href="#main">
@@ -107,17 +77,19 @@ export function App() {
         <Seam from="sun" to="sky" />
         <Panel c={c} />
         <Seam from="sky" to="violet" />
-        <Story c={c} />
-        <Seam from="violet" to="ink" />
+        <Uses c={c} />
+        <Seam from="violet" to="mint" />
+        <Team c={c} />
+        <Seam from="mint" to="ink" />
       </main>
       <End c={c} />
     </>
   );
 }
 
-const PARTS = ["conversa", "caminho", "editor", "painel", "historia", "quem"] as const;
+const PARTS = ["caminho", "editor", "painel", "usos", "equipe"] as const;
 
-/** Cabeçalho preso no topo, com a parte da página em que a pessoa está. */
+/** Cabeçalho preso no topo: o aviso do encerramento e a parte da página em que a pessoa está. */
 function Bar({ c, lang, wide, onLang }: { c: Copy; lang: Lang; wide: boolean; onLang: (l: Lang) => void }) {
   const mark = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -128,7 +100,7 @@ function Bar({ c, lang, wide, onLang }: { c: Copy; lang: Lang; wide: boolean; on
     top.observe(mark.current!);
     // A parte ativa é a que cruza uma linha a um terço da janela.
     const parts = new IntersectionObserver((list) => list.forEach((e) => e.isIntersecting && setHere(e.target.id)), { rootMargin: "-33% 0px -66% 0px" });
-    PARTS.forEach((id) => parts.observe(document.getElementById(id)!));
+    ["conversa", ...PARTS].forEach((id) => parts.observe(document.getElementById(id)!));
     return () => {
       top.disconnect();
       parts.disconnect();
@@ -139,6 +111,7 @@ function Bar({ c, lang, wide, onLang }: { c: Copy; lang: Lang; wide: boolean; on
     <>
       <div ref={mark} className="bar-mark" aria-hidden="true" />
       <header className={`bar ${stuck ? "bar--stuck" : ""}`}>
+        <p className="notice">{c.notice}</p>
         <div className="top wrap">
           <a className="brand" href="#conversa">
             <Logo />
@@ -146,21 +119,17 @@ function Bar({ c, lang, wide, onLang }: { c: Copy; lang: Lang; wide: boolean; on
           </a>
           {wide && (
             <nav aria-label={c.navLabel}>
-              {PARTS.slice(1).map((id) => (
+              {PARTS.map((id) => (
                 <a key={id} href={`#${id}`} aria-current={here === id ? "true" : undefined}>
                   {c.nav[id]}
                 </a>
               ))}
             </nav>
           )}
-          <span className="closed">{c.closed}</span>
-          <div className="langs" role="group" aria-label={c.langLabel}>
-            {(["pt", "en"] as Lang[]).map((l) => (
-              <button key={l} type="button" aria-pressed={l === lang} onClick={() => onLang(l)}>
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <Langs lang={lang} label={c.langLabel} onLang={onLang} />
+          <a className="enter" href="/plataforma">
+            {c.enter}
+          </a>
         </div>
       </header>
     </>
@@ -170,7 +139,7 @@ function Bar({ c, lang, wide, onLang }: { c: Copy; lang: Lang; wide: boolean; on
 function End({ c }: { c: Copy }) {
   const e = c.end;
   return (
-    <footer className="end" id="quem">
+    <footer className="end">
       <div className="hashes hashes--dark" aria-hidden="true" />
       <div className="wrap end-in">
         <div className="bed">
@@ -182,47 +151,17 @@ function End({ c }: { c: Copy }) {
         <div>
           <h2>{e.title}</h2>
           <p>{e.text}</p>
+          <p className="end-foot">
+            <a href="https://github.com/BotsChannel">{e.org}</a>
+            <small>{e.marks}</small>
+          </p>
         </div>
-        <section aria-labelledby="made">
-          <h3 id="made">{e.made}</h3>
-          <div className="people">
-            <div className="person">
-              <b>Lucas Diniz</b>
-              <span>{e.lucas}</span>
-              <p>
-                <a href="https://github.com/LucasHenriqueDiniz">GitHub</a>
-                <a href="https://lucashdo.com">{e.portfolio}</a>
-              </p>
-            </div>
-            <div className="person person--two">
-              <b>Gabriel Soares</b>
-              <span>{e.gabriel}</span>
-              <p>
-                <a href="https://github.com/imgabrieldev">GitHub</a>
-              </p>
-            </div>
-          </div>
-        </section>
-        <section aria-labelledby="left">
-          <h3 id="left">{e.left}</h3>
-          <div className="people">
-            <a className="repo" href="https://github.com/BotsChannel">
-              <b>BotsChannel</b>
-              <span>{e.org}</span>
-            </a>
-            <a className="repo" href="https://github.com/BotsChannel/resgate-rs">
-              <b>resgate-rs</b>
-              <span>{e.rescue}</span>
-            </a>
-          </div>
-        </section>
-        <small>{e.marks}</small>
       </div>
     </footer>
   );
 }
 
-type Paint = "night" | "sun" | "sky" | "violet" | "ink";
+type Paint = "night" | "sun" | "sky" | "violet" | "mint" | "ink";
 
 const Seam = ({ from, to }: { from: Paint; to: Paint }) => (
   <div className="seam" style={{ background: `var(--${from})` }}>
@@ -230,7 +169,7 @@ const Seam = ({ from, to }: { from: Paint; to: Paint }) => (
   </div>
 );
 
-/** A onda que separava as seções no site original. */
+/** A onda entre as seções, como no site antigo. */
 function Wave({ to }: { to: string }) {
   return (
     <div className="wave" aria-hidden="true">

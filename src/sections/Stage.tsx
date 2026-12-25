@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Copy } from "../lib/copy";
 import { ease, isCalm, loopWhileVisible } from "../lib/env";
 import type { Ch, Edge, NodeId, P, Seg } from "../lib/flow";
-import { along, BLOCK_COLOR, CHANNELS, edgeFor, edgeSegs, nodeHeight, NODES, optionLabels, optionY, TALL, toPath, WIDE } from "../lib/flow";
+import { along, BLOCK_COLOR, CHANNELS, edgeSegs, nodeHeight, NODES, optionLabels, optionY, TALL, toPath, WIDE } from "../lib/flow";
 import type { Mover, Pick, Talk } from "../lib/talk";
 import { Conversation, EMPTY } from "../lib/talk";
 import { Robot } from "../Robot";
@@ -16,16 +16,20 @@ const BORN: Record<NodeId, number> = { start: 150, welcome: 420, women: 780, abo
 const progress = (trip: { t: number; ms: number }) => ease(Math.max(0, Math.min(1, trip.t / trip.ms)));
 
 type Body = { home: P; at: P; v: P; held: boolean };
-type Token = { at: P; node: NodeId | null; trip: { key: string; back: boolean; from: P; t: number; ms: number; done: () => void } | null; glow: number };
+/** O balão de cada aplicativo guarda o bloco em que a conversa dele parou. Só o do celular da frente aparece. */
+type Token = { at: P; node: NodeId; trip: { key: string; back: boolean; from: P; t: number; ms: number; done: () => void } | null; glow: number };
 
 export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
   const l = wide ? WIDE : TALL;
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const [talk, setTalk] = useState<Talk>(EMPTY);
+  const [talks, setTalks] = useState<Talk[]>([EMPTY, EMPTY, EMPTY]);
   const [front, setFront] = useState<Ch>(0);
-  const conversation = useRef<Conversation>(null!);
+  const conversations = useRef<Conversation[]>([]);
   const bodies = useRef<Record<NodeId, Body>>(null!);
+  /** Põe em cena o celular `ch`: o balão, o bloco aceso e a câmera passam a ser os dele. */
+  const raise = useRef<(ch: Ch) => void>(() => {});
+  const frontNow = useRef<Ch>(front);
   const labels = useMemo(() => ({ welcome: optionLabels("welcome", c), women: optionLabels("women", c) }), [c]);
 
   useEffect(() => {
@@ -35,9 +39,10 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     const find = <T extends Element>(sel: string) => g.querySelector<T & SVGElement>(sel)!;
     const nodeEls = Object.fromEntries(IDS.map((id) => [id, find(`[data-node="${id}"]`)])) as Record<NodeId, SVGGElement>;
     const edgeEls = l.edges.map((e) => [...g.querySelectorAll<SVGPathElement>(`[data-edge="${e.id}"] path`)]);
-    const cableEls = CHS.map((ch) => [...g.querySelectorAll<SVGPathElement>(`[data-cable="${ch}"] path`)]);
-    const trailEls = CHS.map((ch) => find<SVGPathElement>(`[data-trail="${ch}"]`));
-    const tokenEls = CHS.map((ch) => find<SVGGElement>(`[data-token="${ch}"]`));
+    const cableEls = [...g.querySelectorAll<SVGPathElement>("[data-cable] path")];
+    const trailEl = find<SVGPathElement>("[data-trail]");
+    const tokenEl = find<SVGGElement>("[data-token]");
+    const camEl = find<SVGGElement>("[data-cam]");
 
     const body = (bodies.current = Object.fromEntries(
       IDS.map((id) => {
@@ -45,7 +50,8 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         return [id, { home: [x, y], at: [x, y], v: [0, 0], held: false }];
       })
     ) as unknown as Record<NodeId, Body>);
-    const tokens: Token[] = CHS.map((ch) => ({ at: [l.phones[ch].x, l.phones[ch].y], node: null, trip: null, glow: 0 }));
+    const tokens: Token[] = CHS.map(() => ({ at: l.phone(body.start.at), node: "start", trip: null, glow: 0 }));
+    const cam: P = [...body.start.at];
     const segs = new Map<string, Seg[]>();
     const pointer = { x: 0, y: 0, on: false };
     let age = calm ? 9999 : 0;
@@ -53,13 +59,20 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     const geometry = () => {
       const pos = Object.fromEntries(IDS.map((id) => [id, body[id].at])) as Record<NodeId, P>;
       for (const e of l.edges) segs.set(e.id, edgeSegs(e, pos, l));
-      for (const ch of CHS) segs.set(`cable-${ch}`, l.cable(ch, pos.start));
+      segs.set("cable", l.cable(pos.start));
     };
 
-    const seat = (ch: Ch, id: NodeId): P => {
+    /** Onde o balão pousa: em cima do bloco no desenho aberto, no canto dele na janela do celular. */
+    const seat = (id: NodeId): P => {
       const [x, y] = body[id].at;
-      const pill = id === "start" || id === "end";
-      return [x + (ch - 1) * (pill ? 26 : 32) + (pill ? 0 : l.nodes[id].w / 2 - 56), y - nodeHeight(id, l) / 2 - (pill ? 15 : 17)];
+      const top = y - nodeHeight(id, l) / 2;
+      return wide ? [x + (id === "start" || id === "end" ? 0 : l.nodes[id].w / 2 - 62), top - 15] : [x + l.nodes[id].w / 2 - 6, top + 5];
+    };
+
+    /** Para onde a câmera olha: o bloco que fala ou o balão no meio do caminho. */
+    const look = (): P => {
+      const t = tokens[frontNow.current];
+      return t.trip && t.trip.key !== "cable" ? t.at : body[t.node].at;
     };
 
     const grow = (els: SVGPathElement[], d: string, from: number, ms: number) => {
@@ -80,20 +93,18 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         nodeEls[id].setAttribute("transform", `translate(${body[id].at[0].toFixed(1)} ${body[id].at[1].toFixed(1)}) scale(${Math.max(0, pop).toFixed(3)})`);
       }
       l.edges.forEach((e, i) => grow(edgeEls[i], toPath(segs.get(e.id)!), BORN[e.from] + 260, 420));
-      CHS.forEach((ch) => grow(cableEls[ch], toPath(segs.get(`cable-${ch}`)!), 0, 620));
-      CHS.forEach((ch) => {
-        const t = tokens[ch];
-        const trail = trailEls[ch];
-        if (t.trip) {
-          trail.setAttribute("d", toPath(segs.get(t.trip.key)!));
-          const k = progress(t.trip);
-          trail.setAttribute("stroke-dasharray", t.trip.back ? `0 ${1 - k} ${Math.max(0.001, k)} 2` : `${Math.max(0.001, k)} 2`);
-        }
-        trail.style.opacity = String(t.glow);
-        const tilt = t.trip ? Math.sin(now / 90) * 9 : 0;
-        tokenEls[ch].setAttribute("transform", `translate(${t.at[0].toFixed(1)} ${t.at[1].toFixed(1)}) rotate(${tilt.toFixed(1)})`);
-        tokenEls[ch].style.opacity = age > 300 ? "1" : "0";
-      });
+      grow(cableEls, toPath(segs.get("cable")!), 0, 620);
+      const t = tokens[frontNow.current];
+      if (t.trip) {
+        trailEl.setAttribute("d", toPath(segs.get(t.trip.key)!));
+        const k = progress(t.trip);
+        trailEl.setAttribute("stroke-dasharray", t.trip.back ? `0 ${1 - k} ${Math.max(0.001, k)} 2` : `${Math.max(0.001, k)} 2`);
+      }
+      trailEl.style.opacity = String(t.glow);
+      const tilt = t.trip ? Math.sin(now / 90) * 7 : 0;
+      tokenEl.setAttribute("transform", `translate(${t.at[0].toFixed(1)} ${t.at[1].toFixed(1)}) rotate(${tilt.toFixed(1)})`);
+      tokenEl.style.opacity = age > 300 ? "1" : "0";
+      if (!wide) camEl.setAttribute("transform", `translate(${(l.W / 2 - cam[0]).toFixed(1)} ${(l.H / 2 - cam[1]).toFixed(1)})`);
     };
 
     const step = (now: number, dt: number) => {
@@ -124,69 +135,87 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         }
       }
       geometry();
-      CHS.forEach((ch) => {
-        const t = tokens[ch];
-        moving ||= !!t.trip || t.glow > 0;
-        if (t.trip) {
-          t.trip.t += dt;
-          t.glow = t.trip.t > 0 ? 1 : 0;
-          const k = progress(t.trip);
-          const [x, y] = along(segs.get(t.trip.key)!, t.trip.back ? 1 - k : k);
-          // Sai de onde estava e entra no tubo sem pular.
-          const mix = Math.max(0, Math.min(1, t.trip.t / 180));
-          t.at = [t.trip.from[0] + (x - t.trip.from[0]) * mix, t.trip.from[1] + (y - t.trip.from[1]) * mix];
-          if (t.trip.t >= t.trip.ms) {
-            const { done } = t.trip;
-            t.trip = null;
-            done();
-          }
-        } else {
-          t.glow = Math.max(0, t.glow - dt / 700);
-          const to = t.node ? seat(ch, t.node) : ([l.phones[ch].x, l.phones[ch].y] as P);
-          const k = 1 - Math.exp(-dt / 90);
-          moving ||= Math.hypot(to[0] - t.at[0], to[1] - t.at[1]) > 0.05;
-          t.at = [t.at[0] + (to[0] - t.at[0]) * k, t.at[1] + (to[1] - t.at[1]) * k];
+      const t = tokens[frontNow.current];
+      moving ||= !!t.trip || t.glow > 0;
+      if (t.trip) {
+        t.trip.t += dt;
+        t.glow = 1;
+        const k = progress(t.trip);
+        const [x, y] = along(segs.get(t.trip.key)!, t.trip.back ? 1 - k : k);
+        // Sai de onde estava e entra no tubo sem pular.
+        const mix = Math.min(1, t.trip.t / 180);
+        t.at = [t.trip.from[0] + (x - t.trip.from[0]) * mix, t.trip.from[1] + (y - t.trip.from[1]) * mix];
+        if (t.trip.t >= t.trip.ms) {
+          const { done } = t.trip;
+          t.trip = null;
+          done();
         }
-      });
+      } else {
+        t.glow = Math.max(0, t.glow - dt / 700);
+        const to = seat(t.node);
+        const k = 1 - Math.exp(-dt / 90);
+        moving ||= Math.hypot(to[0] - t.at[0], to[1] - t.at[1]) > 0.05;
+        t.at = [t.at[0] + (to[0] - t.at[0]) * k, t.at[1] + (to[1] - t.at[1]) * k];
+      }
+      if (!wide) {
+        const to = look();
+        const k = 1 - Math.exp(-dt / 150);
+        moving ||= Math.hypot(to[0] - cam[0], to[1] - cam[1]) > 0.05;
+        cam[0] += (to[0] - cam[0]) * k;
+        cam[1] += (to[1] - cam[1]) * k;
+      }
       if (moving) draw(now);
     };
 
-    const mover: Mover = {
+    const light = () => {
+      const { node, trip } = tokens[frontNow.current];
+      for (const id of IDS) nodeEls[id].classList.toggle("here", !trip && id === node && id !== "start");
+    };
+
+    const mover = (ch: Ch): Mover => ({
       travel: (trip) => {
-        const { key, ms, back } = "from" in trip ? leg(trip.from, trip.pick, trip.back) : { key: "", ms: 620, back: false };
-        // Os três vão em fila pelo mesmo tubo: é um fluxo só para os três aplicativos.
-        return Promise.all(
-          CHS.map(
-            (ch) =>
-              new Promise<void>((done) => {
-                tokens[ch].node = null;
-                if (calm) return done();
-                tokens[ch].trip = { key: key || `cable-${ch}`, back, from: tokens[ch].at, t: -80 * ch, ms, done };
-              })
-          )
-        ).then(() => undefined);
+        const t = tokens[ch];
+        const { key, ms, back } = "from" in trip ? leg(trip.from, trip.pick, trip.back) : { key: "cable", ms: 620, back: false };
+        if (key === "cable") Object.assign(t, { at: l.phone(body.start.at), node: "start" });
+        return new Promise<void>((done) => {
+          t.trip = { key, back, from: t.at, t: 0, ms, done };
+          if (key === "cable") light();
+        });
       },
-      arrive: (node) => {
-        for (const id of IDS) nodeEls[id].classList.toggle("here", id === node);
-        CHS.forEach((ch) => (tokens[ch].node = node));
-        if (calm) {
-          CHS.forEach((ch) => (tokens[ch].at = seat(ch, node)));
-          draw(0);
-        } else body[node].v[1] += 150;
+      arrive: (node, jump) => {
+        const t = tokens[ch];
+        t.node = node;
+        if (jump) t.at = seat(node);
+        if (ch !== frontNow.current) return;
+        light();
+        if (jump) place();
+        else body[node].v[1] += 150;
       }
+    });
+    /** Deixa tudo no lugar final, sem esperar o próximo quadro. */
+    const place = () => {
+      const [x, y] = look();
+      cam[0] = x;
+      cam[1] = y;
+      draw(0);
+    };
+    raise.current = () => {
+      light();
+      if (calm) place();
     };
     const leg = (from: NodeId, pick?: number, back = false) => ({
-      key: pick !== undefined ? edgeFor(from, pick, l) : l.edges.find((e) => e.from === from)!.id,
+      key: pick !== undefined ? `${from}-${pick}` : l.edges.find((e) => e.from === from)!.id,
       ms: from === "start" ? 300 : 500,
       back
     });
 
-    const talker = (conversation.current = new Conversation(mover, calm, setTalk));
+    // O da frente se apresenta sozinho; os de trás já esperam na primeira pergunta.
+    const talkers = (conversations.current = CHS.map((ch) => new Conversation(mover(ch), calm, ch !== frontNow.current, (t) => setTalks((all) => all.map((x, i) => (i === ch ? t : x))))));
     draw(0);
-    void talker.run();
+    for (const t of talkers) void t.run();
     // Quem chega perto dos celulares assume a conversa: ela não anda mais sozinha.
     const takeOver = (e: Event) => {
-      if ((e.target as Element).closest(".phones, .tabs")) talker.touch();
+      if ((e.target as Element).closest(".phones, .tabs")) for (const t of talkers) t.touch();
     };
     for (const type of ["pointerover", "pointerdown", "focusin"]) el.addEventListener(type, takeOver);
 
@@ -199,9 +228,9 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
       const id = (e.target as Element).closest<SVGElement>("[data-node]")?.dataset.node as NodeId | undefined;
       if (!id) return;
       const [x, y] = local(e);
-      if (e.pointerType !== "mouse" && !wide) {
+      if (!wide) {
         // No celular o toque dá um empurrão no bloco e a página continua rolando.
-        if (!calm) body[id].v = [(body[id].at[0] - x) * 9, (body[id].at[1] - y) * 9 - 160];
+        if (!calm) body[id].v = [0, -160];
         return;
       }
       held = { id, dx: body[id].at[0] - x, dy: body[id].at[1] - y };
@@ -211,7 +240,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     };
     const move = (e: PointerEvent) => {
       const [x, y] = local(e);
-      Object.assign(pointer, { x, y, on: e.pointerType === "mouse" });
+      Object.assign(pointer, { x, y, on: wide && e.pointerType === "mouse" });
       if (!held) return;
       const b = body[held.id];
       const w = l.nodes[held.id].w / 2;
@@ -235,13 +264,13 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     const stop = calm
       ? () => {}
       : loopWhileVisible(el, (now, dt) => {
-          talker.tick(dt);
+          talkers[frontNow.current].tick(dt);
           step(now, dt);
         });
 
     return () => {
       stop();
-      talker.stop();
+      for (const t of talkers) t.stop();
       for (const type of ["pointerover", "pointerdown", "focusin"]) el.removeEventListener(type, takeOver);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
@@ -251,58 +280,77 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     };
   }, [l, wide]);
 
-  const choose = (ch: Ch, v: Pick) => {
+  const bring = (ch: Ch) => {
+    frontNow.current = ch;
     setFront(ch);
-    conversation.current.choose(v);
+    raise.current(ch);
   };
 
+  const choose = (v: Pick) => {
+    // Em tela baixa, a cena sobe o bastante para a resposta e o bloco aparecerem inteiros.
+    const { top, bottom } = root.current!.getBoundingClientRect();
+    const hidden = Math.min(bottom - window.innerHeight + 8, top - document.querySelector<HTMLElement>(".bar")!.offsetHeight - 4);
+    if (hidden > 1) window.scrollBy({ top: hidden, behavior: isCalm() ? "instant" : "smooth" });
+    conversations.current[front].choose(v);
+  };
+
+  const app = CHANNELS[front];
+  const shown = wide ? CHS : [front];
   return (
     <div className="stage-box">
-      <div className={`stage stage--${l.name}`} ref={root}>
+      <div className={`stage stage--${l.name}`} ref={root} style={{ "--app": app.color } as React.CSSProperties}>
         <svg ref={svg} className="flow" viewBox={`0 0 ${l.W} ${l.H}`} aria-hidden="true">
-          {CHS.map((ch) => (
-            <Tube key={ch} attr={{ "data-cable": ch }} width={wide ? 15 : 13} color={CHANNELS[ch].color} />
-          ))}
-          {l.edges.map((e) => (
-            <Tube key={e.id} attr={{ "data-edge": e.id }} width={tubeWidth(e, wide)} color="#fff1d6" />
-          ))}
-          {CHS.map((ch) => (
-            <path key={ch} data-trail={ch} pathLength="1" fill="none" stroke={CHANNELS[ch].color} strokeWidth={wide ? 7 : 6} strokeLinecap="round" opacity="0" />
-          ))}
-          {IDS.map((id) => (
-            <g key={id} data-node={id} className="node">
-              {id === "start" || id === "end" ? (
-                <g>
-                  <rect x={-l.nodes[id].w / 2} y={-18} width={l.nodes[id].w} height={36} rx={14} fill={id === "start" ? "#37e06b" : "#ff3b46"} stroke="#1e191b" strokeWidth="4" />
-                  <text textAnchor="middle" y="7" fontSize={wide ? 20 : 18} fontWeight="800" fill={id === "start" ? "#1e191b" : "#fff"}>
-                    {c.flow[id]}
+          <g data-cam>
+            <Tube attr={{ "data-cable": "" }} width={wide ? 17 : 15} color="var(--app)" />
+            {l.edges.map((e) => (
+              <Tube key={e.id} attr={{ "data-edge": e.id }} width={tubeWidth(e, wide)} color="#fff1d6" />
+            ))}
+            <path data-trail pathLength="1" fill="none" stroke="var(--app)" strokeWidth={wide ? 7 : 6} strokeLinecap="round" opacity="0" />
+            {IDS.map((id) => (
+              <g key={id} data-node={id} className="node">
+                {id === "start" || id === "end" ? (
+                  <g>
+                    <rect className="node-flash" x={-l.nodes[id].w / 2 - 4} y={-22} width={l.nodes[id].w + 8} height={44} rx={18} fill="none" strokeOpacity="0" strokeWidth="8" />
+                    <rect x={-l.nodes[id].w / 2} y={-18} width={l.nodes[id].w} height={36} rx={14} fill={id === "start" ? "#37e06b" : "#ff3b46"} stroke="#1e191b" strokeWidth="4" />
+                    <text textAnchor="middle" y="7" fontSize={wide ? 20 : 18} fontWeight="800" fill={id === "start" ? "#1e191b" : "#fff"}>
+                      {c.flow[id]}
+                    </text>
+                  </g>
+                ) : (
+                  <Block id={id} c={c} wide={wide} options={id === "welcome" ? labels.welcome : id === "women" ? labels.women : []} />
+                )}
+              </g>
+            ))}
+            <g data-token className="token">
+              {wide ? (
+                <>
+                  <path d="M-46-15h92a13 13 0 0 1 13 13v4a13 13 0 0 1-13 13h-76l-12 9v-9h-4a13 13 0 0 1-13-13v-4a13 13 0 0 1 13-13z" fill="var(--app)" stroke="#1e191b" strokeWidth="4" strokeLinejoin="round" />
+                  <text textAnchor="middle" y="6" fontSize="17" fontWeight="800" fill="#1e191b">
+                    {app.name}
                   </text>
-                </g>
+                </>
               ) : (
-                <Block id={id} c={c} wide={wide} options={id === "welcome" ? labels.welcome : id === "women" ? labels.women : []} />
+                <>
+                  <path d="M-11-11h22a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-12l-8 7v-7h-2a6 6 0 0 1-6-6V-5a6 6 0 0 1 6-6z" fill="var(--app)" stroke="#1e191b" strokeWidth="3.5" strokeLinejoin="round" />
+                  <path d="M-8-1v.1M0-1v.1M8-1v.1" stroke="#1e191b" strokeWidth="4.5" strokeLinecap="round" />
+                </>
               )}
             </g>
-          ))}
-          {CHS.map((ch) => (
-            <g key={ch} data-token={ch} className="token">
-              <path d="M-13-13h26a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-14l-9 8v-8h-3a6 6 0 0 1-6-6V-7a6 6 0 0 1 6-6z" fill={CHANNELS[ch].color} stroke="#1e191b" strokeWidth="4" strokeLinejoin="round" />
-              <path d="M-9-2v.1M0-2v.1M9-2v.1" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
-            </g>
-          ))}
+          </g>
         </svg>
-        <Robot wave className="stage-robot" />
+        {wide && <Robot wave className="stage-robot" />}
         {!wide && (
           <div className="tabs">
             {CHS.map((ch) => (
-              <button key={ch} type="button" aria-pressed={ch === front} style={{ "--c": CHANNELS[ch].color } as React.CSSProperties} onClick={() => setFront(ch)}>
+              <button key={ch} type="button" aria-pressed={ch === front} style={{ "--c": CHANNELS[ch].color } as React.CSSProperties} onClick={() => bring(ch)}>
                 {CHANNELS[ch].name}
               </button>
             ))}
           </div>
         )}
         <div className="phones">
-          {CHS.map((ch) => (
-            <Phone key={ch} ch={ch} c={c} talk={talk} active={ch === front} place={wide ? "stand" : ch === front ? "front" : (ch - front + 3) % 3 === 1 ? "right" : "left"} onFront={() => setFront(ch)} onPick={(v) => choose(ch, v)} />
+          {shown.map((ch) => (
+            <Phone key={ch} ch={ch} c={c} talk={talks[ch]} place={ch === front ? "front" : (ch - front + 3) % 3 === 1 ? "right" : "left"} onFront={() => bring(ch)} onPick={choose} />
           ))}
         </div>
       </div>
@@ -332,11 +380,11 @@ function Block({ id, c, wide, options }: { id: Exclude<NodeId, "start" | "end">;
   const rows = spec.rows.filter((r) => wide || r.compact !== false);
   const left = -w / 2;
   const top = -h / 2;
-  const size = wide ? 13.5 : 12;
+  const size = wide ? 14.5 : 12.5;
   return (
     <g>
-      <rect x={left} y={top} width={w} height={h} rx="16" fill="#161719" stroke="#1e191b" strokeWidth="4" />
-      <text x={left + 13} y={top + (wide ? 22 : 19)} fontSize={Math.min(wide ? 16 : 13.5, (w - 22) / (c.flow[id].length * 0.5))} fontWeight="800" fill="#fff">
+      <rect className="node-box" x={left} y={top} width={w} height={h} rx="16" strokeWidth="4" />
+      <text x={left + 13} y={top + (wide ? 24 : 20)} fontSize={Math.min(wide ? 17 : 14, (w - (wide ? 24 : 38)) / (c.flow[id].length * 0.5))} fontWeight="800" fill="#fff">
         {c.flow[id]}
       </text>
       {rows.map((r, i) => {
@@ -359,11 +407,11 @@ function Block({ id, c, wide, options }: { id: Exclude<NodeId, "start" | "end">;
             <text x={left + 18} y={y + size * 0.34} fontSize={size} fontWeight="700" fill="#1e191b">
               {o}
             </text>
-            {wide && <circle cx={w / 2} cy={y} r="6" fill="#fff1d6" stroke="#1e191b" strokeWidth="3" />}
+            <circle cx={w / 2} cy={y} r={wide ? 6 : 5} fill="#fff1d6" stroke="#1e191b" strokeWidth="3" />
           </g>
         );
       })}
-      <rect className="node-flash" x={left - 3} y={top - 3} width={w + 6} height={h + 6} rx="19" fill="none" stroke="#fff" strokeOpacity="0" strokeWidth="8" />
+      <rect className="node-flash" x={left - 3} y={top - 3} width={w + 6} height={h + 6} rx="19" fill="none" strokeOpacity="0" strokeWidth={wide ? 9 : 6} />
     </g>
   );
 }

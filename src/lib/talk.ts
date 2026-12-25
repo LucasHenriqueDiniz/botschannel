@@ -17,9 +17,10 @@ export const EMPTY: Talk = { msgs: [], typing: false, picks: [], pressing: null 
 
 export type Trip = { cable: true } | { from: NodeId; pick?: number; back?: boolean };
 export type Mover = {
-  /** Leva os três balões pelo trecho; resolve quando o último chega. */
+  /** Leva o balão pelo trecho; resolve quando ele chega. */
   travel: (trip: Trip) => Promise<void>;
-  arrive: (node: NodeId) => void;
+  /** `jump`: já aparece no bloco, sem animação. */
+  arrive: (node: NodeId, jump: boolean) => void;
 };
 
 type Draft = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> : never) : never;
@@ -35,7 +36,7 @@ const PICKS: Record<Talker, readonly Pick[]> = {
 /** O que a página toca sozinha até alguém mexer. */
 const SHOW: Pick[] = ["women", "astronomy", "close", "restart", "about", "menu", "social", "close", "restart"];
 
-/** Uma conversa só, mostrada nos três aplicativos ao mesmo tempo. */
+/** A conversa de um aplicativo. Só anda enquanto recebe `tick`: a dos celulares de trás fica parada. */
 export class Conversation {
   private talk: Talk = EMPTY;
   private alive = true;
@@ -46,7 +47,12 @@ export class Conversation {
   private waits = new Set<{ left: number; go: () => void }>();
   private auto: { left: number; go: () => void } | null = null;
 
-  constructor(private mover: Mover, private calm: boolean, private show: (t: Talk) => void) {}
+  /** `ahead`: a conversa já nasce na primeira pergunta, pronta para quem trouxer o celular para a frente. */
+  constructor(private mover: Mover, private calm: boolean, private ahead: boolean, private show: (t: Talk) => void) {}
+
+  private get still() {
+    return this.calm || this.ahead;
+  }
 
   tick(dt: number) {
     for (const w of [...this.waits]) {
@@ -90,16 +96,20 @@ export class Conversation {
   }
 
   private wait(ms: number): Promise<void> {
-    return this.calm ? Promise.resolve() : new Promise((go) => this.later(ms, go));
+    return this.still ? Promise.resolve() : new Promise((go) => this.later(ms, go));
+  }
+
+  private go(trip: Trip): Promise<void> {
+    return this.still ? Promise.resolve() : this.mover.travel(trip);
   }
 
   private add(m: Draft, typing = false) {
-    this.set({ msgs: [...this.talk.msgs, { ...m, id: this.nextId++ } as Msg], typing: typing && !this.calm });
+    this.set({ msgs: [...this.talk.msgs, { ...m, id: this.nextId++ } as Msg], typing: typing && !this.still });
   }
 
   private async bot(...list: Draft[]) {
     for (const m of list) {
-      this.set({ typing: !this.calm });
+      this.set({ typing: !this.still });
       await this.wait(320);
       this.add(m);
       await this.wait(160);
@@ -116,6 +126,7 @@ export class Conversation {
 
   private async ask(picks: readonly Pick[]): Promise<Pick> {
     this.set({ picks: [...picks] });
+    this.ahead = false;
     const v = await new Promise<Pick>((done) => {
       this.pick = done;
       if (this.calm || this.touched) return;
@@ -138,8 +149,8 @@ export class Conversation {
     while (this.alive) {
       this.set({ ...EMPTY });
       this.add({ who: "me", say: "hi" }, true);
-      await this.mover.travel({ cable: true });
-      await this.mover.travel({ from: "start" });
+      await this.go({ cable: true });
+      await this.go({ from: "start" });
       await this.walk();
       await this.ask(["restart"]);
     }
@@ -149,29 +160,29 @@ export class Conversation {
     let at: Talker = "welcome";
     let area: Area = "astronomy";
     for (let again = false; this.alive; ) {
-      this.mover.arrive(at);
+      this.mover.arrive(at, this.still);
       await this.speak(at, area, again);
       const v = await this.ask(PICKS[at]);
       this.add({ who: "me", say: v }, v !== "close");
 
       if (v === "close") {
-        await this.mover.travel({ from: at });
-        this.mover.arrive("end");
+        await this.go({ from: at });
+        this.mover.arrive("end", this.still);
         return this.add({ who: "note", say: "ended" });
       }
       if (v === "menu") {
-        await this.mover.travel({ from: "welcome", pick: MENU.indexOf(at as (typeof MENU)[number]), back: true });
+        await this.go({ from: "welcome", pick: MENU.indexOf(at as (typeof MENU)[number]), back: true });
         at = "welcome";
         again = true;
       } else if (v === "another") {
-        await this.mover.travel({ from: "women", pick: AREAS.indexOf(area), back: true });
+        await this.go({ from: "women", pick: AREAS.indexOf(area), back: true });
         at = "women";
       } else if (at === "women") {
         area = v as Area;
-        await this.mover.travel({ from: "women", pick: AREAS.indexOf(area) });
+        await this.go({ from: "women", pick: AREAS.indexOf(area) });
         at = "send";
       } else {
-        await this.mover.travel({ from: "welcome", pick: MENU.indexOf(v as (typeof MENU)[number]) });
+        await this.go({ from: "welcome", pick: MENU.indexOf(v as (typeof MENU)[number]) });
         at = v as Talker;
       }
     }
