@@ -390,7 +390,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .credits summary::-webkit-details-marker { display: none; }
 .credits summary::before { content: ""; width: 9px; height: 9px; margin: 0 4px 3px 2px; border: solid var(--orange); border-width: 0 3px 3px 0; transform: rotate(-45deg); transition: transform 0.2s; }
 .credits[open] summary::before { transform: rotate(45deg); }
-.credits ul { display: grid; gap: 8px; margin-top: 4px; }
+.credits ul { display: grid; gap: 8px; margin-top: 10px; }
 .end .credits p { margin-top: 10px; font-size: 15px; color: #cfc6c9; }
 .credits a { color: #fff; font-weight: 600; text-underline-offset: 3px; }
 

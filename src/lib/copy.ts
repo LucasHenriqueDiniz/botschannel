@@ -151,7 +151,7 @@ const pt = {
     credits: "Créditos das fotos",
     by: "Foto",
     free: "domínio público",
-    cut: "Do Wikimedia Commons. A de Maryam Mirzakhani está inteira; as outras foram só recortadas."
+    cut: "Do Wikimedia Commons. A de Sonja Ashauer é de autor desconhecido. A de Maryam Mirzakhani está inteira; as outras foram só recortadas."
   }
 };
 
@@ -300,7 +300,7 @@ const en: typeof pt = {
     credits: "Photo credits",
     by: "Photo",
     free: "public domain",
-    cut: "From Wikimedia Commons. The one of Maryam Mirzakhani is whole; the others were only cropped."
+    cut: "From Wikimedia Commons. The author of Sonja Ashauer's photo is unknown. The one of Maryam Mirzakhani is whole; the others were only cropped."
   }
 };
 
