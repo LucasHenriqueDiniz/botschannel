@@ -37,6 +37,7 @@ export const newcomer = (ch: Ch, greeted: boolean): Chat => ({ id: 6, ch, status
 /** A equipe de exemplo. Os nomes dos cargos e dos times ficam em copy.ts, na mesma ordem. */
 export const STAFF: Staff = {
   me: 0,
+  made: 100,
   members: [
     { id: 0, name: "Marina Prado", user: "marina.prado", tone: "#ffa500", role: 0 },
     { id: 1, name: "Caio Nunes", user: "caio.nunes", tone: "#4fcbf7", role: 1 },

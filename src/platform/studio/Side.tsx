@@ -124,11 +124,11 @@ export function Variables({ w, flow, talk, fresh, onChange, onMade }: VarsProps)
         <h3>{old === undefined ? v.fresh : v.change}</h3>
         <label className="st-field">
           <span>{v.name}</span>
-          <input value={x.name} maxLength={30} autoFocus autoCapitalize="none" onChange={(e) => set({ name: e.target.value })} />
+          <input value={x.name} maxLength={30} disabled={x.linked} autoFocus autoCapitalize="none" onChange={(e) => set({ name: e.target.value })} />
         </label>
         <label className="st-field">
           <span>{v.type}</span>
-          <select value={x.type} onChange={(e) => set({ type: e.target.value as VarType, start: "" })}>
+          <select value={x.type} disabled={x.linked} onChange={(e) => set({ type: e.target.value as VarType, start: "" })}>
             {(["string", "number", "boolean"] as VarType[]).map((t) => (
               <option key={t} value={t}>
                 {v.types[t]}
@@ -149,7 +149,7 @@ export function Variables({ w, flow, talk, fresh, onChange, onMade }: VarsProps)
               <option value="false">{v.no}</option>
             </select>
           ) : (
-            <input value={x.start} maxLength={60} inputMode={x.type === "number" ? "decimal" : undefined} onChange={(e) => set({ start: e.target.value })} />
+            <input value={x.start} maxLength={60} disabled={x.linked} inputMode={x.type === "number" ? "decimal" : undefined} onChange={(e) => set({ start: e.target.value })} />
           )}
         </label>
         {tried && fault && <small role="alert">{v.fault[fault]}</small>}

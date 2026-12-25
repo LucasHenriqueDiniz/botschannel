@@ -33,7 +33,10 @@ type ChatsProps = {
 
 /** O texto de uma fala, com os nomes de quem está na equipe agora. */
 export const sayer = (p: PlatformCopy, staff: Staff, company: string) => {
-  const name = (id: number) => firstName(memberOf(staff, id)?.name ?? p.former);
+  const name = (id: number) => {
+    const m = memberOf(staff, id);
+    return m ? firstName(m.name) : p.former;
+  };
   const say = (l: Said): string => {
     if (l.who === "note") return p.notes[l.note](name(l.by), l.to ?? "");
     if ("text" in l) return l.text;

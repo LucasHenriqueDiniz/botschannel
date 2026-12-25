@@ -10,7 +10,7 @@ export const COMPANY: Company = { opens: "10:00", closes: "22:00" };
 export const AWAY_BOT = 2;
 const AWAY_BLOCK = "closed";
 const AWAY_CARD = "closed-0";
-/** A variável do horário tem um nome em cada idioma. */
+/** A variável do horário tem um nome em cada idioma, e a hora segue o idioma em que o fluxo foi escrito. */
 const OPENS = /\{\{\s*(abre|opens)\s*\}\}/g;
 
 const minutes = (t: string) => {
@@ -43,11 +43,12 @@ export const awayIn = (f: Flow) => {
 };
 /** Leva o horário e a mensagem para dentro do fluxo. Bloco ou variável que a pessoa apagou continua apagado. */
 export const withCompany = (f: Flow, c: Company, lang: Lang): Flow => {
-  const v = f.vars.find((x) => x.name === "abre" || x.name === "opens");
-  const away = c.away?.replace(OPENS, v ? `{{${v.name}}}` : clock(lang, c.opens));
+  const v = f.vars.find((x) => x.linked);
+  const hour = clock(v ? (v.name === "abre" ? "pt" : "en") : lang, c.opens);
+  const away = c.away?.replace(OPENS, v ? `{{${v.name}}}` : hour);
   return {
     ...f,
-    vars: f.vars.map((x) => (x === v ? { ...x, start: clock(lang, c.opens) } : x)),
+    vars: f.vars.map((x) => (x === v ? { ...x, start: hour } : x)),
     blocks: away === undefined ? f.blocks : f.blocks.map((b) => (b.id === AWAY_BLOCK ? { ...b, cards: b.cards.map((k) => (k.id === AWAY_CARD && k.type === "message" ? { ...k, message: away } : k)) } : b))
   };
 };

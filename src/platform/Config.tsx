@@ -27,6 +27,8 @@ type Props = {
   company: Company;
   /** A mensagem fora do horário que está valendo, como escrita no fluxo. */
   away: string;
+  /** A hora de abrir por extenso, no idioma do fluxo. */
+  hour: string;
   /** O robô "Fora do horário" está ligado? */
   awayOn: boolean;
   onCompany: (c: Company) => void;
@@ -38,7 +40,7 @@ type Props = {
   onTest: () => void;
 };
 
-export function Config({ c, p, lang, onLang, staff, onStaff, company, away, awayOn, onCompany, apps, bots, onApps, alerts, onAlerts, onTest }: Props) {
+export function Config({ c, p, lang, onLang, staff, onStaff, company, away, hour, awayOn, onCompany, apps, bots, onApps, alerts, onAlerts, onTest }: Props) {
   const t = p.config;
   const me = memberOf(staff, staff.me)!;
   const locked = !can(staff, "company");
@@ -71,7 +73,7 @@ export function Config({ c, p, lang, onLang, staff, onStaff, company, away, away
         <h3>{t.company}</h3>
         <Barred p={p} staff={staff} perms={["company"]} />
         <div className="config-row">
-          <LiveField label={t.companyName} value={company.name ?? p.company} max={NAME.max} disabled={locked} onChange={(name) => onCompany({ ...company, name })} />
+          <LiveField label={t.companyName} value={company.name ?? p.company} max={NAME.max} disabled={locked} onChange={(name) => onCompany({ ...company, name: name === p.company ? undefined : name })} />
           <div className="config-hours" data-tour="hours">
             {(["opens", "closes"] as const).map((k) => (
               <label key={k} className="field">
@@ -91,7 +93,7 @@ export function Config({ c, p, lang, onLang, staff, onStaff, company, away, away
           </label>
           <div className={`config-say ${awayOn ? "on" : ""}`}>
             <Robot asleep={!awayOn} />
-            <p className="bubble bubble--bot">{fillOpens(away, clock(lang, company.opens)) || "…"}</p>
+            <p className="bubble bubble--bot">{fillOpens(away, hour) || "…"}</p>
           </div>
         </div>
         {!awayOn && <p className="config-note">{t.botOff}</p>}

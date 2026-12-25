@@ -53,7 +53,8 @@ test("pessoa nova recebe usuário próprio, e quem sai leva o lugar nos times", 
   s = S.removeMember(s, CAIO);
   assert.ok(!s.members.some((m) => m.id === CAIO) && !s.teams.some((t) => t.people.includes(CAIO)));
   assert.equal(S.removeMember(s, s.me), s, "a conta em uso fica");
-  assert.notEqual(S.addMember(s, "Bia Reis", 1).members.at(-1)!.id, twin.id);
+  const id = S.addMember(S.removeMember(s, twin.id), "Bia Reis", 1).members.at(-1)!.id;
+  assert.notEqual(id, twin.id, "o número de quem saiu não volta");
 });
 
 test("cargo com gente não some, cargo novo só vê", () => {
@@ -91,6 +92,7 @@ test("horário e mensagem de Configurações chegam ao fluxo de fora do horário
     const plain = withCompany(flow, COMPANY, lang);
     assert.deepEqual(plain, flow, "o padrão é o próprio fluxo pronto");
     const late = withCompany(flow, { ...COMPANY, opens: "18:30" }, lang);
+    assert.equal(withCompany(flow, { ...COMPANY, opens: "18:30" }, lang === "pt" ? "en" : "pt").vars.find((v) => v.linked)!.start, clock(lang, "18:30"), "a hora segue o idioma do fluxo");
     assert.equal(late.vars.find((v) => /^(abre|opens)$/.test(v.name))!.start, clock(lang, "18:30"));
     // Escrita num idioma, a mensagem continua certa no outro.
     const said = withCompany(flow, { ...COMPANY, away: "Volte às {{abre}}!" }, lang);

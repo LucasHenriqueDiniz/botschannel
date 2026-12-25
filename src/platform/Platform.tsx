@@ -207,14 +207,15 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
       text: say(said),
       onOpen: () => {
         go("chats");
-        setFilter(kind === "fresh" ? "waiting" : "active");
+        // Entre o aviso e o toque, a conversa pode ter mudado de lista.
+        setFilter(live.current.chats.find((x) => x.id === chat.id)!.status);
         setOpenId(chat.id);
       }
     });
   };
   /** Quem responde daqui a pouco usa a tela de daqui a pouco, não a de agora. */
-  const live = useRef({ alert, staff });
-  live.current = { alert, staff };
+  const live = useRef({ alert, chats });
+  live.current = { alert, chats };
 
   // ---- Conversas
   const move = (chat: Chat, m: Move) => {
@@ -296,6 +297,11 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
     if (s === "block" || s === "test") setEditing(0);
   };
   const endTour = useCallback(() => setStep(null), []);
+  // Trocou para uma conta que não passa por esta dica: o passeio acaba ali.
+  const lost = step !== null && !steps.includes(step);
+  useEffect(() => {
+    if (lost) endTour();
+  }, [lost]);
   /** Fazer o que a dica pede também passa para a próxima. */
   const did = (s: Step) => {
     const next = steps[steps.indexOf(s) + 1];
@@ -441,13 +447,17 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
             onStaff={crew}
             company={company}
             away={awayIn(away) ?? company.away ?? awayIn(SAMPLES[lang][AWAY_BOT])!}
+            hour={away.vars.find((v) => v.linked)?.start ?? clock(lang, company.opens)}
             awayOn={isAwake(bots[AWAY_BOT], apps)}
             onCompany={setCompany}
             apps={apps}
             bots={bots}
             onApps={setApps}
             alerts={alerts}
-            onAlerts={setAlerts}
+            onAlerts={(a) => {
+              if (a.sound && !alerts.sound) ping();
+              setAlerts(a);
+            }}
             onTest={() => {
               if (alerts.sound) ping();
               toast({ title: firstName(me.name), text: p.config.testText });
@@ -456,7 +466,7 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
         )}
       </main>
       <Toasts p={p} all={toasts} onDrop={drop} />
-      {ready && step !== null && !accountOpen && steps.includes(step) && <Tour p={p} steps={steps} step={step} text={tip()} onStep={guide} onEnd={endTour} />}
+      {ready && step !== null && !accountOpen && !lost && <Tour p={p} steps={steps} step={step} text={tip()} onStep={guide} onEnd={endTour} />}
     </div>
   );
 }

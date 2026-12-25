@@ -6,10 +6,11 @@ import { SIGN } from "./parts";
 export type Toast = { id: number; title?: string; text: string; onOpen?: () => void };
 
 let audio: AudioContext | undefined;
-/** Duas notas curtas, feitas na hora: não há arquivo de som. */
+/** Duas notas curtas, feitas na hora: não há arquivo de som. A primeira sai do toque que liga o som, e é ele que libera o áudio no navegador. */
 export const ping = () => {
   try {
     audio ??= new AudioContext();
+    if (audio.state !== "running") void audio.resume();
     const now = audio.currentTime;
     [660, 990].forEach((hz, i) => {
       const tone = audio!.createOscillator();

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Line } from "../Icon";
 import type { PlatformCopy } from "./copy";
 import { Barred, Face, firstName, PERM_SIGN, roleText, Sheet, SIGN, SwitchRow, teamText } from "./parts";
@@ -217,9 +217,10 @@ export function Field({ label, value, max, error, disabled, onChange, onBlur }: 
   );
 }
 
-/** Campo que vale na hora. Vazio não vale: ao sair, volta o último nome bom. */
+/** Campo que vale na hora. Quem sai dele com um nome curto demais fica com o nome que estava lá. */
 export function LiveField({ label, value, max, disabled, onChange }: { label: string; value: string; max: number; disabled?: boolean; onChange: (v: string) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const before = useRef(value);
   return (
     <Field
       label={label}
@@ -227,10 +228,14 @@ export function LiveField({ label, value, max, disabled, onChange }: { label: st
       max={max}
       disabled={disabled}
       onChange={(v) => {
+        if (draft === null) before.current = value;
         setDraft(v);
-        if (v.trim()) onChange(v.trim());
+        if (S.clean(v)) onChange(S.clean(v));
       }}
-      onBlur={() => setDraft(null)}
+      onBlur={() => {
+        if (draft !== null && !S.isName(draft)) onChange(before.current);
+        setDraft(null);
+      }}
     />
   );
 }
@@ -262,8 +267,8 @@ function Roles({ p, staff, locked, seat, onSeat, onStaff, onEnter }: Omit<Props,
       </ul>
       <div className="card role-card" key={role.id} style={{ "--tone": role.tone } as React.CSSProperties}>
         <div className="role-head">
-          <LiveField label={t.name} value={name} max={S.NAME.max} disabled={locked} onChange={(v) => onStaff(S.patchRole(staff, role.id, { name: v }))} />
-          <Field label={t.about} value={about} max={80} disabled={locked} onChange={(v) => onStaff(S.patchRole(staff, role.id, { about: v }))} />
+          <LiveField label={t.name} value={name} max={S.NAME.max} disabled={locked} onChange={(v) => onStaff(S.patchRole(staff, role.id, { name: v === t.roles[role.id]?.[0] ? undefined : v }))} />
+          <Field label={t.about} value={about} max={80} disabled={locked} onChange={(v) => onStaff(S.patchRole(staff, role.id, { about: v === t.roles[role.id]?.[1] ? undefined : v }))} />
         </div>
         {S.GROUPS.map((group, g) => (
           <fieldset key={g} className="perms" data-tour={g === 0 ? "roles" : undefined}>
@@ -391,7 +396,7 @@ function TeamForm({ p, staff, team, parent: from, onStaff, onClose }: Pick<Props
             setTried(true);
             if (wrong) return;
             // O que não mudou continua seguindo o idioma da tela.
-            onStaff(S.saveTeam(staff, team?.id ?? null, { name: S.clean(name) === was ? team?.name : S.clean(name), about: about === wasAbout ? team?.about : about.trim(), parent, people }));
+            onStaff(S.saveTeam(staff, team?.id ?? null, { name: team && S.clean(name) === was ? team.name : S.clean(name), about: team && about === wasAbout ? team.about : about.trim(), parent, people }));
             close();
           }}
         >

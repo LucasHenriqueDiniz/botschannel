@@ -7,6 +7,7 @@
 .st input, .st textarea, .st select { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #363a3f; border-radius: 8px; background: var(--field); color: #fff; font: inherit; }
 .st select { appearance: none; padding-right: 24px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23b0b4ba' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center; text-overflow: ellipsis; cursor: pointer; }
 .st textarea { resize: none; overflow: hidden; line-height: 1.35; }
+.st :is(input, select):disabled { opacity: 0.55; cursor: not-allowed; }
 .st input:focus, .st textarea:focus, .st select:focus { border-color: #7a838d; }
 .st ::placeholder { color: #8b9198; }
 .st--wide { grid-template: minmax(0, 1fr) / 54px minmax(0, 1fr) 350px; }

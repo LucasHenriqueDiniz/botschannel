@@ -15,7 +15,8 @@ const NEEDS_VIEW: Perm[] = ["reply", "transfer", "close"];
 export type Role = { id: number; name?: string; about?: string; tone: string; can: Perm[] };
 export type Member = { id: number; name: string; user: string; tone: string; role: number };
 export type Team = { id: number; name?: string; about?: string; parent: number | null; people: number[] };
-export type Staff = { me: number; members: Member[]; roles: Role[]; teams: Team[] };
+/** `made` numera o que é criado aqui: número de quem saiu não volta, porque as conversas ainda falam dele. */
+export type Staff = { me: number; made: number; members: Member[]; roles: Role[]; teams: Team[] };
 
 export const TONES = ["#ffa500", "#37e06b", "#b79bff", "#4fcbf7", "#ff8fbf", "#ffe14a", "#ff9f7a", "#c3cbd1"];
 
@@ -27,7 +28,6 @@ export const needsView = (r: Role, p: Perm) => NEEDS_VIEW.includes(p) && !r.can.
 /** Sem ninguém que cuide da equipe, nenhuma permissão poderia voltar. */
 export const isKept = (s: Staff) => s.members.some((m) => can(s, "team", m.id));
 
-const nextId = (all: { id: number }[]) => Math.max(-1, ...all.map((x) => x.id)) + 1;
 const patch = <T extends { id: number }>(all: T[], id: number, p: Partial<NoInfer<T>>) => all.map((x) => (x.id === id ? { ...x, ...p } : x));
 
 // ---- Nomes
@@ -44,8 +44,7 @@ export const userFor = (s: Staff, name: string) => {
 
 // ---- Pessoas
 export const addMember = (s: Staff, name: string, role: number): Staff => {
-  const id = nextId(s.members);
-  return { ...s, members: [...s.members, { id, name: clean(name), user: userFor(s, clean(name)), tone: TONES[id % TONES.length], role }] };
+  return { ...s, made: s.made + 1, members: [...s.members, { id: s.made, name: clean(name), user: userFor(s, clean(name)), tone: TONES[s.members.length % TONES.length], role }] };
 };
 export const patchMember = (s: Staff, id: number, p: Partial<Pick<Member, "name" | "tone" | "role">>): Staff => ({ ...s, members: patch(s.members, id, p) });
 /** Quem está usando a conta não sai por ela mesma. */
@@ -54,8 +53,7 @@ export const removeMember = (s: Staff, id: number): Staff => (id === s.me ? s : 
 // ---- Cargos
 export const peopleIn = (s: Staff, role: number) => s.members.filter((m) => m.role === role);
 export const addRole = (s: Staff, name: string): Staff => {
-  const id = nextId(s.roles);
-  return { ...s, roles: [...s.roles, { id, name, about: "", tone: TONES[(id + 3) % TONES.length], can: ["view"] }] };
+  return { ...s, made: s.made + 1, roles: [...s.roles, { id: s.made, name, about: "", tone: TONES[(s.roles.length + 3) % TONES.length], can: ["view"] }] };
 };
 export const patchRole = (s: Staff, id: number, p: Partial<Omit<Role, "id">>): Staff => ({ ...s, roles: patch(s.roles, id, p) });
 export const allow = (s: Staff, id: number, p: Perm, on: boolean): Staff => ({ ...s, roles: s.roles.map((r) => (r.id === id ? { ...r, can: PERMS.filter((x) => (x === p ? on : r.can.includes(x))) } : r)) });
@@ -72,7 +70,7 @@ const isUnder = (s: Staff, id: number, above: number): boolean => {
 export const parentsFor = (s: Staff, id: number | null) => s.teams.filter((t) => id === null || (t.id !== id && !isUnder(s, t.id, id)));
 export const saveTeam = (s: Staff, id: number | null, t: Omit<Team, "id">): Staff => {
   const parent = parentsFor(s, id).some((x) => x.id === t.parent) ? t.parent : null;
-  if (id === null) return { ...s, teams: [...s.teams, { ...t, parent, id: nextId(s.teams) }] };
+  if (id === null) return { ...s, made: s.made + 1, teams: [...s.teams, { ...t, parent, id: s.made }] };
   return { ...s, teams: patch(s.teams, id, { ...t, parent }) };
 };
 /** Os subtimes sobem um degrau. */

@@ -86,7 +86,7 @@ const pizza = (t: T): Flow => ({
     { name: t("sabor", "flavor"), type: "string", description: "", start: "" },
     { name: t("nome", "name"), type: "string", description: "", start: "" },
     { name: t("recado", "note"), type: "string", description: "", start: "" },
-    { name: t("abre", "opens"), type: "string", description: t("Vem de Configurações", "Comes from Settings"), start: t("10h", "10 am") }
+    { name: t("abre", "opens"), type: "string", description: t("Vem de Configurações", "Comes from Settings"), start: t("10h", "10 am"), linked: true }
   ],
   blocks: [
     ...ends(530),
