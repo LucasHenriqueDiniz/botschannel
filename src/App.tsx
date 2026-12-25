@@ -70,6 +70,7 @@ export function App() {
             </div>
           </div>
           <Stage c={c} wide={wide} />
+          <p className="note-db wrap">{c.hero.db}</p>
           <p className="note-origin wrap">
             {c.hero.note[0]}{" "}
             <Out href={GURIAS} hint={c.hero.newTab}>

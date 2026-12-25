@@ -22,7 +22,7 @@ npm run build
 
 - `src/lib/copy.ts`: todo o texto do site.
 - `src/lib/flow.ts`: blocos, tubos e posições da abertura, no computador e no celular.
-- `src/lib/talk.ts`: a conversa de cada celular da abertura e o que o da frente faz sozinho até alguém mexer.
+- `src/lib/talk.ts`: a conversa de cada celular da abertura, a consulta ao banco de dados antes da ficha da cientista e o que o celular da frente faz sozinho até alguém mexer. `npm test` cobre a ordem da consulta e o desenho do fluxo.
 - `src/lib/photos.ts`: as fotos do cartão da cientista, com autor, licença e página de origem. O rodapé monta os créditos a partir daí, e a foto fica em `src/assets/scientists/`. Só recorte e tamanho.
 - `src/platform/copy.ts`: o texto da plataforma de exemplo e o passeio. O do Bot Studio fica em `studio/words.ts`.
 - `src/platform/data.ts`: as conversas, os números, os bots e a equipe, todos fictícios.

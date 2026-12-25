@@ -19,6 +19,7 @@ const pt = {
     lead: "Crie seu atendente virtual sem programar, para WhatsApp, Telegram e Instagram.",
     hintWide: "Toque numa resposta: o bloco que fala acende. Troque de celular: o fluxo é o mesmo.",
     hintTall: "Toque numa resposta e veja o bloco falar.",
+    db: "As cientistas vêm de um banco de dados. O bot busca a da área que você escolheu.",
     note: ["Fluxo de exemplo: a assistente do", ", projeto da UERGS."],
     newTab: "abre em outra aba",
     front: "Trazer para a frente"
@@ -45,6 +46,7 @@ const pt = {
     about: "Sobre o Projeto",
     social: "Redes Sociais",
     send: "Ficha da cientista",
+    db: "Banco de dados",
     rowHello: "Olá, eu sou a assistente virtual",
     rowChoice: "Escolha uma opção",
     rowPick: "Escolha uma das áreas",
@@ -169,6 +171,7 @@ const en: typeof pt = {
     lead: "Build your virtual assistant without code, for WhatsApp, Telegram and Instagram.",
     hintWide: "Tap a reply: the block that speaks lights up. Switch phones: the flow is the same.",
     hintTall: "Tap a reply and watch the block speak.",
+    db: "The scientists come from a database. The bot looks up the one for the area you picked.",
     note: ["Sample flow: the assistant for", ", a UERGS project."],
     newTab: "opens in a new tab",
     front: "Bring to front"
@@ -195,6 +198,7 @@ const en: typeof pt = {
     about: "About the Project",
     social: "Social Media",
     send: "Scientist card",
+    db: "Database",
     rowHello: "Hi, I'm the virtual assistant",
     rowChoice: "Choose an option",
     rowPick: "Pick one of the fields",

@@ -1,6 +1,6 @@
-import type { Area } from "./copy";
-import { AREAS } from "./copy";
-import type { NodeId } from "./flow";
+import type { Area } from "./copy.ts";
+import { AREAS } from "./copy.ts";
+import type { NodeId } from "./flow.ts";
 
 type Talker = "welcome" | "women" | "about" | "social" | "send";
 export type Pick = "women" | "about" | "social" | Area | "menu" | "another" | "close" | "restart";
@@ -12,12 +12,15 @@ export type Msg =
   | { id: number; who: "bot"; from?: Talker; say: "card"; area: Area }
   | { id: number; who: "note"; say: "ended" };
 
-export type Talk = { msgs: Msg[]; typing: boolean; picks: Pick[]; pressing: Pick | null };
-export const EMPTY: Talk = { msgs: [], typing: false, picks: [], pressing: null };
+/** A consulta ao banco: o pedido saiu, a linha acendeu, os dados chegaram à ficha. */
+export type Query = { area: Area; step: "asked" | "found" | "filled" };
+export type Talk = { msgs: Msg[]; typing: boolean; picks: Pick[]; pressing: Pick | null; query: Query | null };
+export const EMPTY: Talk = { msgs: [], typing: false, picks: [], pressing: null, query: null };
 
-export type Trip = { cable: true } | { from: NodeId; pick?: number; back?: boolean };
+/** `load` é o que corre entre a ficha, o banco e o celular enquanto o balão espera em cima do bloco. */
+export type Trip = { cable: true } | { from: NodeId; pick?: number; back?: boolean } | { load: "ask" | "data" | "reply"; pick: number };
 export type Mover = {
-  /** Leva o balão pelo trecho; resolve quando ele chega. */
+  /** Leva o balão ou a carga pelo trecho; resolve quando chega. */
   travel: (trip: Trip) => Promise<void>;
   /** `jump`: já aparece no bloco, sem animação. */
   arrive: (node: NodeId, jump: boolean) => void;
@@ -38,6 +41,10 @@ const SHOW: Pick[] = ["women", "astronomy", "close", "restart", "about", "menu",
 
 /** A conversa de um aplicativo. Só anda enquanto recebe `tick`: a dos celulares de trás fica parada. */
 export class Conversation {
+  private mover: Mover;
+  private calm: boolean;
+  private ahead: boolean;
+  private show: (t: Talk) => void;
   private talk: Talk = EMPTY;
   private alive = true;
   private touched = false;
@@ -48,7 +55,12 @@ export class Conversation {
   private auto: { left: number; go: () => void } | null = null;
 
   /** `ahead`: a conversa já nasce na primeira pergunta, pronta para quem trouxer o celular para a frente. */
-  constructor(private mover: Mover, private calm: boolean, private ahead: boolean, private show: (t: Talk) => void) {}
+  constructor(mover: Mover, calm: boolean, ahead: boolean, show: (t: Talk) => void) {
+    this.mover = mover;
+    this.calm = calm;
+    this.ahead = ahead;
+    this.show = show;
+  }
 
   private get still() {
     return this.calm || this.ahead;
@@ -118,10 +130,26 @@ export class Conversation {
 
   private speak(at: Talker, area: Area, again: boolean): Promise<void> {
     if (at === "women") return this.bot({ who: "bot", from: at, say: "pick" });
-    if (at === "send") return this.bot({ who: "bot", from: at, say: "card", area });
+    if (at === "send") return this.lookUp(area);
     if (at === "about") return this.bot({ who: "bot", from: at, say: "about" }, { who: "bot", say: "aboutLink" });
     if (at === "social") return this.bot({ who: "bot", from: at, say: "social" }, { who: "bot", say: "links" });
     return again ? this.bot({ who: "bot", from: at, say: "help" }) : this.bot({ who: "bot", from: at, say: "hello" }, { who: "bot", say: "help" });
+  }
+
+  /** A ficha não sabe de cor quem é a cientista: pergunta ao banco pela área e só então responde. */
+  private async lookUp(area: Area) {
+    const pick = AREAS.indexOf(area);
+    this.set({ query: { area, step: "asked" } });
+    await this.wait(180);
+    await this.go({ load: "ask", pick });
+    this.set({ query: { area, step: "found" } });
+    await this.wait(620);
+    await this.go({ load: "data", pick });
+    this.set({ query: { area, step: "filled" } });
+    await this.wait(200);
+    await this.go({ load: "reply", pick });
+    this.add({ who: "bot", from: "send", say: "card", area });
+    await this.wait(160);
   }
 
   private async ask(picks: readonly Pick[]): Promise<Pick> {
@@ -163,6 +191,7 @@ export class Conversation {
       this.mover.arrive(at, this.still);
       await this.speak(at, area, again);
       const v = await this.ask(PICKS[at]);
+      this.set({ query: null });
       this.add({ who: "me", say: v }, v !== "close");
 
       if (v === "close") {
