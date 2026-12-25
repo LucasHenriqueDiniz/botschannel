@@ -228,5 +228,5 @@ test("recomeçar no meio cala a conversa antiga", async () => {
   t.talk.start("oi");
   t.talk.start("oi");
   await t.send("");
-  assert.equal(t.said().filter((s) => s.startsWith("Oi! A cozinha")).length, 1);
+  assert.equal(t.said().filter((s) => s.startsWith("Oi! A pizzaria")).length, 1);
 });

@@ -13,6 +13,8 @@ type Props = {
   sent: number[];
   /** Quais bots estão ligados. */
   on: boolean[];
+  /** Aplicativos ligados em Configurações. Desligado, some do gráfico. */
+  linked?: boolean[];
   /** No site, os quadros são links para a plataforma. Dentro dela, trocam de tela. */
   onStatus?: (s: Status) => void;
   onBots?: () => void;
@@ -20,7 +22,9 @@ type Props = {
 
 const Hit = ({ href, go, ...rest }: { href: string; go?: () => void; className: string; children: React.ReactNode }) => (go ? <button type="button" onClick={go} {...rest} /> : <a href={href} {...rest} />);
 
-export function Overview({ c, count, sent, on, onStatus, onBots }: Props) {
+const ALL = [true, true, true];
+
+export function Overview({ c, count, sent, on, linked = ALL, onStatus, onBots }: Props) {
   const p = c.panel;
   return (
     <div className="overview">
@@ -33,7 +37,7 @@ export function Overview({ c, count, sent, on, onStatus, onBots }: Props) {
           </Hit>
         ))}
       </div>
-      <Week c={c} sent={sent} />
+      <Week c={c} sent={sent} linked={linked} />
       <div className="card bots-card">
         <h3>{p.botsOn}</h3>
         <p className="big">
@@ -63,9 +67,10 @@ export const Sample = ({ c }: { c: Copy }) => (
 
 export const Dot = ({ ch }: { ch: Ch }) => <i className="dot" style={{ background: TONE[ch] }} />;
 
-function Week({ c, sent }: { c: Copy; sent: number[] }) {
+function Week({ c, sent, linked }: { c: Copy; sent: number[]; linked: boolean[] }) {
   const p = c.panel;
-  const [apps, setApps] = useState([true, true, true]);
+  const [picked, setPicked] = useState(ALL);
+  const apps = picked.map((v, i) => v && linked[i]);
   const [day, setDay] = useState<number | null>(null);
   const value = (ch: Ch, d: number) => WEEK[ch][d] + (d === 6 ? sent[ch] : 0);
   const total = (d: number) => CHS.reduce<number>((n, ch) => n + (apps[ch] ? value(ch, d) : 0), 0);
@@ -77,9 +82,10 @@ function Week({ c, sent }: { c: Copy; sent: number[] }) {
         <h3>{p.chart}</h3>
         <div className="week-apps">
           {CHS.map((ch) => (
-            <button key={ch} type="button" className="chip" aria-pressed={apps[ch]} onClick={() => setApps((a) => a.map((v, i) => (i === ch ? !v : v)))}>
+            <button key={ch} type="button" className="chip" aria-pressed={apps[ch]} disabled={!linked[ch]} onClick={() => setPicked((a) => a.map((v, i) => (i === ch ? !v : v)))}>
               <Dot ch={ch} />
               {CHANNELS[ch].name}
+              {!linked[ch] && <small>{p.unlinked}</small>}
             </button>
           ))}
         </div>
@@ -117,8 +123,8 @@ function Week({ c, sent }: { c: Copy; sent: number[] }) {
           <thead>
             <tr>
               <th>{p.day}</th>
-              {CHANNELS.map((x) => (
-                <th key={x.id}>{x.name}</th>
+              {CHS.filter((ch) => linked[ch]).map((ch) => (
+                <th key={ch}>{CHANNELS[ch].name}</th>
               ))}
             </tr>
           </thead>
@@ -126,7 +132,7 @@ function Week({ c, sent }: { c: Copy; sent: number[] }) {
             {p.days.map((name, d) => (
               <tr key={d}>
                 <th>{name}</th>
-                {CHS.map((ch) => (
+                {CHS.filter((ch) => linked[ch]).map((ch) => (
                   <td key={ch}>{value(ch, d)}</td>
                 ))}
               </tr>

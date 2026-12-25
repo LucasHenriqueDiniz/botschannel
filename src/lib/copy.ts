@@ -119,6 +119,7 @@ const pt = {
     days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Hoje"],
     day: "Dia",
     none: "Ligue um aplicativo para ver as mensagens.",
+    unlinked: "desligado",
     botsOn: "Bots ligados",
     of: "de",
     manage: "Ligar ou desligar",
@@ -137,6 +138,7 @@ const pt = {
     lucas: "Co-founder & CTO",
     gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfólio",
+    photo: "Foto de",
     rescue: "Nosso código aberto para procurar pessoas desaparecidas e reunir famílias, feito para a enchente no Rio Grande do Sul.",
     code: "Ver o código"
   },
@@ -261,6 +263,7 @@ const en: typeof pt = {
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Today"],
     day: "Day",
     none: "Turn an app on to see the messages.",
+    unlinked: "off",
     botsOn: "Bots on",
     of: "of",
     manage: "Turn on or off",
@@ -279,6 +282,7 @@ const en: typeof pt = {
     lucas: "Co-founder & CTO",
     gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfolio",
+    photo: "Photo of",
     rescue: "Our open source code to look for missing people and reunite families, made for the floods in Rio Grande do Sul, Brazil.",
     code: "See the code"
   },
