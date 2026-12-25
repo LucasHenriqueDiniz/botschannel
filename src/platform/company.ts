@@ -13,6 +13,9 @@ const AWAY_CARD = "closed-0";
 /** A variável do horário tem um nome em cada idioma, e a hora segue o idioma em que o fluxo foi escrito. */
 const OPENS = /\{\{\s*(abre|opens)\s*\}\}/g;
 
+/** De meia em meia hora, de "00:00" a "23:30". */
+export const HALVES = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+
 const minutes = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;

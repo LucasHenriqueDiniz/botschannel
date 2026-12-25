@@ -5,7 +5,7 @@ import type { Copy, Lang } from "../lib/copy";
 import { CHANNELS } from "../lib/flow";
 import { Robot } from "../Robot";
 import type { Company } from "./company.ts";
-import { clock, dayParts, fillOpens } from "./company.ts";
+import { clock, dayParts, fillOpens, HALVES } from "./company.ts";
 import type { PlatformCopy } from "./copy";
 import type { Bot } from "./data";
 import { CHS, TONE } from "./data";
@@ -78,8 +78,16 @@ export function Config({ c, p, lang, onLang, staff, onStaff, company, away, hour
             {(["opens", "closes"] as const).map((k) => (
               <label key={k} className="field">
                 <span>{t[k]}</span>
-                {/* Apagar a hora deixa o campo vazio por um instante: só vale hora completa. */}
-                <input type="time" value={company[k]} disabled={locked} onChange={(e) => /^\d\d:\d\d$/.test(e.target.value) && onCompany({ ...company, [k]: e.target.value })} />
+                {/* O campo de hora do navegador segue o idioma dele, e não o da tela. */}
+                <span className="pick">
+                  <select value={company[k]} disabled={locked} onChange={(e) => onCompany({ ...company, [k]: e.target.value })}>
+                    {HALVES.map((h) => (
+                      <option key={h} value={h}>
+                        {lang === "pt" ? h : clock(lang, h)}
+                      </option>
+                    ))}
+                  </select>
+                </span>
               </label>
             ))}
           </div>
