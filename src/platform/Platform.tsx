@@ -22,7 +22,16 @@ import { Tour } from "./Tour";
 
 // O editor é pesado: desce enquanto a pessoa ainda está na entrada.
 const getStudio = () => import("./studio/Studio.tsx");
-const Studio = lazy(() => getStudio().then((m) => ({ default: m.Studio })));
+const Studio = lazy(() =>
+  getStudio().then(
+    (m) => ({ default: m.Studio }),
+    // A conexão caiu ou saiu versão nova no meio da visita: carregar a página de novo resolve os dois.
+    () => {
+      location.reload();
+      return new Promise<never>(() => {});
+    }
+  )
+);
 
 type Tab = "overview" | "chats" | "bots";
 const TABS: Tab[] = ["overview", "chats", "bots"];
@@ -40,7 +49,7 @@ export function Platform() {
   const c = COPY[lang];
   const p = PLATFORM[lang];
 
-  useEffect(() => void getStudio(), []);
+  useEffect(() => void getStudio().catch(() => {}), []);
   const enter = () => {
     setGate("opening");
     setTimeout(() => setGate("open"), isCalm() ? 0 : 620);

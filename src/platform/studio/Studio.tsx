@@ -8,7 +8,7 @@ import { Logo } from "../../Robot";
 import { Editor, EXAMPLES, Mini } from "./Editor.tsx";
 import { Emulator } from "./Emulator.tsx";
 import type { Card, Flow } from "./flow.ts";
-import { addAfter, addBlock, addCard, blockOf, canLink, disconnect, duplicateBlock, edgeFrom, edgeKey, END, link, newId, OUT, patchBlock, patchCard, removeBlock, setVar, START, tall, WIDTH } from "./flow.ts";
+import { addAfter, addBlock, addCard, blockOf, canLink, disconnect, duplicateBlock, edgeFrom, edgeKey, END, link, newId, OUT, outsOf, patchBlock, patchCard, removeBlock, setVar, START, tall, WIDTH } from "./flow.ts";
 import type { Name } from "./icons.tsx";
 import { Glyph } from "./icons.tsx";
 import type { Loose } from "./Nodes.tsx";
@@ -93,7 +93,7 @@ function Bench({ lang, flow, names, current, onFlow, onOpen, onCreate, onBack, o
   const [panel, setPanel] = useState<Panel | null>(null);
   /** O que ocupa a parte de baixo na tela estreita. */
   const [front, setFront] = useState<"flow" | "edit" | "talk">("flow");
-  const [linking, setLinking] = useState<Loose | null>(null);
+  const [loose, setLinking] = useState<Loose | null>(null);
   /** Bloco que vai receber o próximo card da bandeja. Sem ele, ela cria um bloco. */
   const [into, setInto] = useState<string | null>(null);
   /** Card que espera a variável que está sendo criada. */
@@ -101,6 +101,13 @@ function Bench({ lang, flow, names, current, onFlow, onOpen, onCreate, onBack, o
   const [snap, setSnap] = useState(false);
   const [pan, setPan] = useState(false);
   const block = picked ? blockOf(flow, picked) : undefined;
+  /** Apagar ou desfazer pode levar embora a ponta que esperava ligação, ou o bloco que ia receber o card. */
+  const from = loose && blockOf(flow, loose.from);
+  const linking = from && outsOf(from).includes(loose.out) ? loose : null;
+  const host = into ? blockOf(flow, into) : undefined;
+  useEffect(() => {
+    if (panel !== "variables") setForCard(null);
+  }, [panel]);
 
   // ---- Mudanças, com desfazer
   const live = useRef({ flow, w, wide });
@@ -343,7 +350,7 @@ function Bench({ lang, flow, names, current, onFlow, onOpen, onCreate, onBack, o
 
   // ---- Peças da tela
   const toggle = (p: Panel) => () => setPanel(panel === p ? null : p);
-  const titles: Record<Panel, string> = { menu: w.studio, flow: w.rail.flow, variables: w.vars.title, tray: into ? `${w.tray.into} “${blockOf(flow, into)?.title}”` : w.tray.newBlock, search: w.rail.search, settings: w.rail.settings, user: w.rail.user, help: w.help.title };
+  const titles: Record<Panel, string> = { menu: w.studio, flow: w.rail.flow, variables: w.vars.title, tray: host ? `${w.tray.into} “${host.title}”` : w.tray.newBlock, search: w.rail.search, settings: w.rail.settings, user: w.rail.user, help: w.help.title };
   const running = talk.status === "running";
   const back = () => {
     setPanel(null);
@@ -367,9 +374,10 @@ function Bench({ lang, flow, names, current, onFlow, onOpen, onCreate, onBack, o
           </div>
         </>
       )}
-      {panel === "tray" && <Tray w={w} wide={wide} onPick={(a) => add(a, into)} />}
+      {panel === "tray" && <Tray w={w} wide={wide} onPick={(a) => add(a, host?.id ?? null)} />}
       {panel === "variables" && (
         <Variables
+          key={forCard}
           w={w}
           flow={flow}
           talk={talk}

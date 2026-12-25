@@ -60,7 +60,10 @@ const swap = <T,>(all: T[], i: number, by: number): T[] => {
 // ---- Fios
 export const link = (f: Flow, from: string, out: string, to: string | null): Flow => {
   const edges = f.edges.filter((e) => e.from !== from || e.out !== out);
-  return { ...f, edges: to && canLink(from, to) ? [...edges, { from, out, to }] : edges };
+  const a = blockOf(f, from);
+  // Quem estava ligando pode ter apagado uma das pontas no meio do caminho.
+  const both = to && a && outsOf(a).includes(out) && blockOf(f, to) && canLink(from, to);
+  return { ...f, edges: both ? [...edges, { from, out, to }] : edges };
 };
 export const canLink = (from: string, to: string) => to !== START && from !== END && from !== to;
 export const disconnect = (f: Flow, id: string): Flow => ({ ...f, edges: f.edges.filter((e) => e.from !== id && e.to !== id) });
@@ -125,7 +128,7 @@ export const removeOption = (f: Flow, block: string, card: string, id: string): 
 
 // ---- Variáveis
 const TOKEN = /\{\{\s*([^{}]+?)\s*\}\}/g;
-export const fill = (text: string, vars: Record<string, string>) => text.replace(TOKEN, (raw, name: string) => vars[name] || raw);
+export const fill = (text: string, vars: Record<string, string>) => text.replace(TOKEN, (raw, name: string) => (Object.hasOwn(vars, name) && vars[name]) || raw);
 const everyText = (c: Card, change: (s: string) => string): Card => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === "string" && k !== "id" && k !== "type" && k !== "kind" && k !== "save" ? change(v) : v])) as Card;
 export const setVar = (f: Flow, v: Var, old?: string): Flow => {
   if (old === undefined) return { ...f, vars: [...f.vars, v] };

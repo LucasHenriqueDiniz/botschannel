@@ -200,11 +200,11 @@ export class Talk {
         if (!picked) return null;
         if (edgeFrom(this.flow(), block, picked)) return picked;
         out = picked;
-      } else if (!(await this.play(card, turn))) return null;
+      } else if (!(await this.play(block, card, turn))) return null;
     }
   }
 
-  private async play(card: Card, turn: number): Promise<boolean> {
+  private async play(block: string, card: Card, turn: number): Promise<boolean> {
     const { vars } = this.state;
     switch (card.type) {
       case "message":
@@ -225,12 +225,13 @@ export class Talk {
         this.add("bot", { kind: "media", media: card.kind, src: card.src, text: fill(card.message, vars) });
         return true;
       case "capture":
-        return this.capture(card, turn);
+        return this.capture(block, card, turn);
     }
   }
 
-  private async capture(card: Extract<Card, { type: "capture" }>, turn: number): Promise<boolean> {
-    if (card.save && this.state.vars[card.save]) {
+  private async capture(block: string, first: Extract<Card, { type: "capture" }>, turn: number): Promise<boolean> {
+    let card = first;
+    if (Object.hasOwn(this.state.vars, card.save) && this.state.vars[card.save]) {
       this.add("note", { kind: "text", text: this.words().skipped(card.save) });
       return true;
     }
@@ -238,6 +239,9 @@ export class Talk {
     for (;;) {
       const h = await this.hear(turn);
       if (!h) return false;
+      // A variável pode ter sido trocada enquanto a pessoa respondia.
+      const now = blockOf(this.flow(), block)?.cards.find((c) => c.id === first.id);
+      if (now?.type === "capture") card = now;
       const w = this.words();
       const kind = this.flow().vars.find((v) => v.name === card.save)?.type;
       let value = h.text.trim();

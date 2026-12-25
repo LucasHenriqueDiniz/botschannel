@@ -154,6 +154,15 @@ test("tirar opção, card ou bloco leva os fios junto", () => {
   assert.equal(F.link(f, "hi", F.OUT, F.START).edges.some((e) => e.to === F.START), false);
 });
 
+test("fio com uma das pontas apagada não entra no fluxo", () => {
+  const f = SAMPLES.pt[0];
+  const [one, two] = f.blocks.filter((b) => b.kind === "block").map((b) => b.id);
+  assert.ok(F.edgeFrom(F.link(f, one, F.OUT, two), one, F.OUT));
+  assert.equal(F.removeBlock(f, one).edges.length, F.link(F.removeBlock(f, one), one, F.OUT, two).edges.length);
+  assert.equal(F.link(f, one, "opção que saiu", two).edges.length, f.edges.length);
+  assert.equal(F.edgeFrom(F.link(f, one, F.OUT, "bloco que saiu"), one, F.OUT), undefined);
+});
+
 test("duplicar copia cards, opções e destinos, sem dividir ids", () => {
   const f = SAMPLES.pt[0];
   const [g, copy] = F.duplicateBlock(f, "services");
@@ -177,6 +186,16 @@ test("variáveis: renomear acompanha os textos e as regras do nome", () => {
   assert.equal(F.faultOf(f, { ...v, name: "pet" }), "taken");
   assert.equal(F.faultOf(f, { ...v, start: "dez" }), "number");
   assert.equal(F.faultOf(f, { ...v, type: "boolean", start: "talvez" }), "boolean");
+});
+
+test("trocar a variável enquanto a pessoa responde guarda na nova", async () => {
+  const [f, id] = F.addAfter(F.setVar(F.emptyFlow("x"), { name: "constructor", type: "string", description: "", start: "" }), { title: "Nome", cards: [{ id: "c", type: "capture", message: "Nome? {{constructor}}", save: "constructor" }] }, F.START);
+  const t = open(f);
+  await t.start();
+  assert.deepEqual(t.said(), ["Nome? {{constructor}}"]);
+  t.box.flow = F.patchCard(F.setVar(f, { name: "nome", type: "string", description: "", start: "" }), id, "c", { save: "nome" });
+  await t.send("Bia");
+  assert.deepEqual(t.talk.state.vars, { nome: "Bia" });
 });
 
 test("fluxo que dá voltas sem perguntar nada para sozinho", async () => {
