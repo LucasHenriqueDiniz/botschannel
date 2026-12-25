@@ -176,12 +176,12 @@ const Credits = ({ c }: { c: Copy }) => (
     <summary>{c.end.credits}</summary>
     <ul>
       {AREAS.map((a) => {
-        const { by, page, license } = PHOTOS[a];
+        const { by = c.end.unknown, from, page, license } = PHOTOS[a];
         return (
           <li key={a}>
             {c.people[a][0]}.{" "}
             <a href={page}>
-              {c.end.by}: {by}
+              {c.end.by}: {from ? `${by}, ${from}` : by}
             </a>
             , {license ? <a href={license[1]}>{license[0]}</a> : c.end.free}
           </li>

@@ -5,7 +5,7 @@ import { AREAS } from "../lib/copy";
 import { isCalm } from "../lib/env";
 import type { Ch } from "../lib/flow";
 import { CHANNELS } from "../lib/flow";
-import { PHOTOS, photoUrl } from "../lib/photos";
+import { PHOTOS } from "../lib/photos";
 import type { Msg, Pick, Talk } from "../lib/talk";
 import { GURIAS, Out } from "../Out";
 import { Robot } from "../Robot";
@@ -131,7 +131,7 @@ function Said({ m, c }: { m: Extract<Msg, { who: "bot" }>; c: Copy }) {
     const [name, text, alt] = c.people[m.area];
     return (
       <div className="bubble bubble--bot bubble--card">
-        <img className={`card-photo ${PHOTOS[m.area].whole ? "card-photo--whole" : ""}`} src={photoUrl(m.area)} width={480} height={360} alt={alt} />
+        <img className={`card-photo ${PHOTOS[m.area].whole ? "card-photo--whole" : ""}`} src={PHOTOS[m.area].src} width={480} height={360} alt={alt} />
         <b>{name}</b>
         <span>{text}</span>
       </div>

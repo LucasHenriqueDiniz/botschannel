@@ -150,8 +150,9 @@ const pt = {
     marks: "WhatsApp, Telegram e Instagram são marcas de seus donos e não têm ligação com o Bots Channel.",
     credits: "Créditos das fotos",
     by: "Foto",
+    unknown: "autor desconhecido",
     free: "domínio público",
-    cut: "Do Wikimedia Commons. A de Sonja Ashauer é de autor desconhecido. A de Maryam Mirzakhani está inteira; as outras foram só recortadas."
+    cut: "Do Wikimedia Commons. A de Maryam Mirzakhani está inteira; as outras foram só recortadas."
   }
 };
 
@@ -299,8 +300,9 @@ const en: typeof pt = {
     marks: "WhatsApp, Telegram and Instagram are trademarks of their owners and have no link to Bots Channel.",
     credits: "Photo credits",
     by: "Photo",
+    unknown: "unknown author",
     free: "public domain",
-    cut: "From Wikimedia Commons. The author of Sonja Ashauer's photo is unknown. The one of Maryam Mirzakhani is whole; the others were only cropped."
+    cut: "From Wikimedia Commons. The one of Maryam Mirzakhani is whole; the others were only cropped."
   }
 };
 
