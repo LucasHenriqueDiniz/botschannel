@@ -294,7 +294,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .rescue h3 { font-size: 34px; font-weight: 900; }
 .rescue p { max-width: 52ch; font-weight: 500; text-wrap: pretty; }
 .rescue .rescue-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.rescue-go a { background: #0b1a22; }
+.rescue-go a { padding: 0 14px; background: #0b1a22; }
 .rescue-go a:first-child { background: #f4c98f; color: #0b1a22; }
 .rescue-go a:hover { transform: translateY(-3px); }
 .rescue-go a:focus-visible { outline-color: #fff; }

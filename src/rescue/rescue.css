@@ -140,6 +140,16 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
   .rs-go a { padding: 0 16px; }
   .rs-go { gap: 8px; }
 }
+@media (max-width: 374px) {
+  .board { margin-inline: -8px; }
+  .board-in { padding-inline: 10px; }
+  .board-status { padding: 4px; }
+  .board-status button { padding: 0 4px; font-size: 15px; }
+}
+/* Tela em pé: a rua cresce para o céu não ficar vazio. */
+@media (min-width: 700px) and (max-width: 1059px) {
+  .flood-in { width: max(100%, 1560px); }
+}
 @media (min-width: 700px) {
   .board-in { padding: 22px; }
   .board-find { grid-template-columns: 2fr 1fr 1fr; }
