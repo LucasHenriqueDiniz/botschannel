@@ -369,7 +369,8 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
         }}
       />
 
-      <main className="plat-page" key={editing === null ? tab : "flow"}>
+      {/* Tudo travado em Bots: sem botão para focar, o teclado precisa da própria tela para rolar. */}
+      <main className="plat-page" key={editing === null ? tab : "flow"} tabIndex={tab === "bots" && !can(staff, "flows") && !can(staff, "bots") ? 0 : undefined}>
         <h2 className="only-reader">{p.tabs[tab]}</h2>
         {tab === "overview" && <Overview c={c} count={count} sent={sent} on={bots.map((b) => isAwake(b, apps))} linked={apps} onStatus={(s) => (step === "tiles" ? did("tiles") : show(s))} onBots={() => go("bots")} />}
         {tab === "chats" && (
