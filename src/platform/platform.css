@@ -356,7 +356,7 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 
   .crew-top { display: flex; justify-content: space-between; }
   .crew-tabs button { flex: none; padding: 0 20px; }
-  .member { grid-template-columns: auto minmax(0, 1fr) 210px; }
+  .member { grid-template-columns: auto minmax(0, 1fr) 252px; }
   .member .strip { grid-column: 1 / 3; }
   .member .pick { grid-column: 3; grid-row: 1; }
   .member-acts { grid-column: 3; }
@@ -369,7 +369,9 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .config { grid-template-columns: 1fr 1fr; }
   .tones { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
   .tones button { height: 42px; border-radius: 13px; }
-  .config-company { grid-column: 1 / -1; }
+  .config-me { grid-area: 1 / 1; }
+  .config-alerts { grid-area: 1 / 2; }
+  .config-company, .config-apps { grid-column: 1 / -1; }
   .config-away { grid-template-columns: 1fr 1fr; align-items: end; }
   .config-say { min-height: 150px; }
   .account-menu { right: 12px; }

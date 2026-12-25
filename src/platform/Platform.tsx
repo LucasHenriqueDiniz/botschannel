@@ -169,13 +169,11 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
   const [editing, setEditing] = useState<number | null>(null);
   // Quem chega por um atalho para uma tela não passa pelo passeio.
   const [step, setStep] = useState<Step | null>(guided && firstTab() === "overview" ? "tiles" : null);
-  const page = useRef<HTMLDivElement>(null);
   const timers = useRef(new Map<number, number>());
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => {
     if (!ready) return;
     history.replaceState(null, "", tab === "overview" ? location.pathname + location.search : `#${tab}`);
-    page.current!.scrollTop = 0;
   }, [tab, ready]);
 
   const me = memberOf(staff, staff.me)!;
@@ -371,7 +369,7 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
         }}
       />
 
-      <main className="plat-page" ref={page} key={editing === null ? tab : "flow"}>
+      <main className="plat-page" key={editing === null ? tab : "flow"}>
         <h2 className="only-reader">{p.tabs[tab]}</h2>
         {tab === "overview" && <Overview c={c} count={count} sent={sent} on={bots.map((b) => isAwake(b, apps))} linked={apps} onStatus={(s) => (step === "tiles" ? did("tiles") : show(s))} onBots={() => go("bots")} />}
         {tab === "chats" && (
