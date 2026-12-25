@@ -220,7 +220,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .studio-top p { margin-top: 12px; max-width: 46ch; font-weight: 500; }
 .bench { --u: 1px; display: grid; gap: 16px; min-width: 0; }
 .tray { display: flex; flex-wrap: wrap; gap: 10px; }
-.piece { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 17px 6px 13px; border: 5px solid var(--ink); border-radius: 18px; font-weight: 800; transition: transform 0.2s var(--spring), opacity 0.2s; }
+.piece { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 17px 6px 13px; border: 5px solid var(--ink); border-radius: 18px; font-weight: 800; font-size: 19px; transition: transform 0.2s var(--spring), opacity 0.2s; }
 .piece:hover:not([aria-disabled="true"]) { transform: translateX(8px) rotate(-2deg); }
 .piece:active:not([aria-disabled="true"]) { transform: scale(0.93); }
 .piece[aria-disabled="true"] { opacity: 0.45; cursor: default; }

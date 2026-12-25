@@ -122,13 +122,13 @@ export function Chats({ c, p, chats, filter, open, count, staff, company, apps, 
               </span>
               <span className={`state state--${open.status}`}>{c.panel.status[open.status]}</span>
               {open.status !== "history" && (
-                <button type="button" className="act desk-tool" disabled={!can(staff, "transfer")} onClick={() => setMoving(true)}>
+                <button type="button" className="act desk-tool" aria-label={p.transfer} disabled={!can(staff, "transfer")} onClick={() => setMoving(true)}>
                   <Line d={can(staff, "transfer") ? SIGN.move : SIGN.lock} size={22} />
                   <span>{p.transfer}</span>
                 </button>
               )}
               {open.status === "active" && (
-                <button type="button" className="act act--end desk-tool" disabled={!can(staff, "close")} onClick={() => onMove(open, "close")}>
+                <button type="button" className="act act--end desk-tool" aria-label={p.close} disabled={!can(staff, "close")} onClick={() => onMove(open, "close")}>
                   <Line d={can(staff, "close") ? SIGN.done : SIGN.lock} size={22} />
                   <span>{p.close}</span>
                 </button>

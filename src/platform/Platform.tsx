@@ -330,8 +330,8 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
 
   return (
     <div className={`plat ${editing === null ? "" : "plat--studio"} ${folded ? "plat--thin" : ""}`} inert={!ready}>
-      <h1 className="only-reader">{p.heading}</h1>
       <header className="plat-bar">
+        <h1 className="only-reader">{p.heading}</h1>
         <a className="plat-back" href="/">
           ‹ <span className="long">{p.back}</span>
           <span className="short">{p.backShort}</span>
@@ -372,6 +372,7 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell
       />
 
       <main className="plat-page" ref={page} key={editing === null ? tab : "flow"}>
+        <h2 className="only-reader">{p.tabs[tab]}</h2>
         {tab === "overview" && <Overview c={c} count={count} sent={sent} on={bots.map((b) => isAwake(b, apps))} linked={apps} onStatus={(s) => (step === "tiles" ? did("tiles") : show(s))} onBots={() => go("bots")} />}
         {tab === "chats" && (
           <Chats
