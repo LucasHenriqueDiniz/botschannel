@@ -296,6 +296,8 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .toasts { position: fixed; z-index: 11; left: 8px; right: 8px; top: 6px; margin-inline: auto; display: grid; gap: 8px; width: min(380px, calc(100vw - 16px)); pointer-events: none; }
 .toast { display: flex; align-items: stretch; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 12px 36px #000000a6; pointer-events: auto; animation: toast 0.4s var(--spring) both; }
 @keyframes toast { from { transform: translateX(60px); opacity: 0; } }
+/* No celular os avisos ficam no alto, em cima das abas: só o último aparece. */
+@media (max-width: 1059px) { .toast:not(:last-child) { display: none; } }
 .toast-text { flex: 1; min-width: 0; padding: 12px 4px 12px 18px; text-align: left; line-height: 1.25; overflow-wrap: anywhere; }
 .toast-text b { display: block; font-weight: 800; }
 .toast-drop { flex: none; display: grid; place-items: center; width: 48px; border-radius: 0 20px 20px 0; }
