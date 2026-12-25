@@ -140,6 +140,7 @@ export class Conversation {
   private async lookUp(area: Area) {
     const pick = AREAS.indexOf(area);
     this.set({ query: { area, step: "asked" } });
+    await this.wait(180);
     await this.go({ load: "ask", pick });
     this.set({ query: { area, step: "found" } });
     await this.wait(620);

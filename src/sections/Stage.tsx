@@ -81,7 +81,13 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     /** Para onde a câmera olha: o bloco que fala ou o balão no meio do caminho. */
     const look = (): P => {
       const t = tokens[frontNow.current];
-      return t.trip && !t.trip.load && t.trip.key !== "cable" ? t.at : viewOf(t.node, spots());
+      if (!t.trip || t.trip.load || t.trip.key === "cable") return viewOf(t.node, spots());
+      if (!t.trip.key.startsWith("women-")) return t.at;
+      // Chegando à ficha, a câmera já se abre para o banco: ele está inteiro quando o pedido sai.
+      const k = progress(t.trip);
+      const near = t.trip.back ? 1 - k : k;
+      const [x, y] = viewOf("send", spots());
+      return [t.at[0] + (x - t.at[0]) * near, t.at[1] + (y - t.at[1]) * near];
     };
 
     const grow = (els: SVGPathElement[], d: string, from: number, ms: number) => {
