@@ -34,11 +34,12 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
 .flood-sun { left: 60%; bottom: 30%; width: 34cqw; height: 34cqw; margin: 0 0 -10cqw -17cqw; border-radius: 50%; background: radial-gradient(#ffe7b8 0 14%, #ffd18a99 15%, #ffc27a00 68%); }
 
 /* Cada onda é uma faixa mais larga que a cena, com o desenho repetido. Anda uma repetição e recomeça. */
-.swell { left: -20%; right: -20%; bottom: 0; background-repeat: repeat-x; background-size: var(--tile) 100%; animation: swell var(--slow) linear infinite; }
+/* A cor cheia embaixo da crista esconde a emenda entre as repetições, que o Safari deixa ver. */
+.swell { left: -20%; right: -20%; bottom: 0; background: var(--crest) 0 0 / var(--tile) 100% repeat-x, linear-gradient(transparent var(--deepens), var(--water) 0); animation: swell var(--slow) linear infinite; }
 @keyframes swell { to { transform: translateX(var(--tile)); } }
-.swell--far { --tile: 10cqw; --slow: 17s; height: 11.6cqw; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 186' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q40-3 80 7t80 0v180H0z' fill='%23406069'/%3E%3Cpath d='M0 7Q40-3 80 7t80 0v5Q120 22 80 12T0 12z' fill='%23d9a98a' opacity='.55'/%3E%3C/svg%3E"); }
-.swell--mid { --tile: 14cqw; --slow: 13s; height: 8.2cqw; animation-direction: reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224 131' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q56-6 112 10t112 0v125H0z' fill='%232a4c57'/%3E%3Cpath d='M0 10Q56-6 112 10t112 0v6Q168 32 112 16T0 16z' fill='%236f8b8e' opacity='.6'/%3E%3C/svg%3E"); }
-.swell--front { --tile: 19cqw; --slow: 10s; height: 3.7cqw; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 304 59' preserveAspectRatio='none'%3E%3Cpath d='M0 13Q76-8 152 13t152 0v50H0z' fill='%2312323b'/%3E%3Cpath d='M0 13Q76-8 152 13t152 0v6Q228 40 152 19T0 19z' fill='%2342656f' opacity='.7'/%3E%3C/svg%3E"); }
+.swell--far { --tile: 10cqw; --slow: 17s; height: 11.6cqw; --water: #406069; --deepens: 14%; --crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 186' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q40-3 80 7t80 0v180H0z' fill='%23406069'/%3E%3Cpath d='M0 7Q40-3 80 7t80 0v5Q120 22 80 12T0 12z' fill='%23d9a98a' opacity='.55'/%3E%3C/svg%3E"); }
+.swell--mid { --tile: 14cqw; --slow: 13s; height: 8.2cqw; animation-direction: reverse; --water: #2a4c57; --deepens: 22%; --crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 224 131' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q56-6 112 10t112 0v125H0z' fill='%232a4c57'/%3E%3Cpath d='M0 10Q56-6 112 10t112 0v6Q168 32 112 16T0 16z' fill='%236f8b8e' opacity='.6'/%3E%3C/svg%3E"); }
+.swell--front { --tile: 19cqw; --slow: 10s; height: 3.7cqw; --water: #12323b; --deepens: 52%; --crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 304 59' preserveAspectRatio='none'%3E%3Cpath d='M0 13Q76-8 152 13t152 0v50H0z' fill='%2312323b'/%3E%3Cpath d='M0 13Q76-8 152 13t152 0v6Q228 40 152 19T0 19z' fill='%2342656f' opacity='.7'/%3E%3C/svg%3E"); }
 
 .boat { animation: bob 5s ease-in-out infinite alternate; transform-origin: 70% 90%; }
 .boat svg { display: block; width: 100%; height: auto; overflow: visible; }
