@@ -103,66 +103,10 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .bot-apps .chip { padding-inline: 11px; font-size: 16px; }
 .bot-flow { grid-column: 1 / -1; }
 
-/* ---------- Fluxo ---------- */
-.flow-page { height: 100%; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); gap: 10px; }
-.flow-bar { display: flex; align-items: center; gap: 8px; }
-.flow-bar h2 { flex: 1; min-width: 0; font-size: 21px; font-weight: 800; letter-spacing: 0; line-height: 1.05; }
-.flow-see { display: none; }
-.flow-page > .emulator { display: none; }
-.tool { grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 66px; padding: 10px 14px; border-radius: 18px; background: #2c2e35; line-height: 1.25; }
-.tool--on { background: #fff; color: var(--ink); }
-.tool p, .tool label { flex: 1 1 200px; }
-.tool label { flex-basis: 100%; }
-.tool textarea { flex: 1 1 200px; min-width: 0; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 13px; background: #fff; color: var(--ink); font: inherit; font-weight: 500; line-height: 1.25; resize: none; }
-.board { position: relative; min-width: 0; min-height: 0; display: grid; justify-content: center; align-content: center; border-radius: 24px; overflow: auto; overscroll-behavior: contain; background: #0c0c0d radial-gradient(#34363d 2.2px, transparent 2.6px) 0 0 / 24px 24px; }
-.board:has(.field--tall) { align-content: start; }
-.field { position: relative; font-size: calc(16.5 * var(--u)); line-height: 1.22; }
-.field > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.wire { fill: none; stroke: #fff1d6; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 2; animation: draw 0.4s ease-out; transition: stroke 0.25s; }
-@keyframes draw { from { stroke-dasharray: 0 2; } }
-.wire.lit { stroke: var(--orange); stroke-width: 9; }
-.wire--on { opacity: 0.35; }
-.wire--loose { stroke: var(--sun); animation: none; }
-.block, .knot { position: absolute; transition: opacity 0.2s, box-shadow 0.2s; }
-.block { display: flex; flex-direction: column; border-radius: calc(20 * var(--u)); background: #26282e; box-shadow: 0 0 0 calc(4 * var(--u)) #4a4d55; overflow: hidden; }
-.field--wide .block, .field--wide .knot { cursor: grab; }
-.block-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding: calc(9 * var(--u)) calc(11 * var(--u)) calc(9 * var(--u)); color: #fff; text-align: left; cursor: inherit; }
-.block-main b { font-weight: 800; font-size: calc(18 * var(--u)); }
-.block-main span { flex: 1; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; border-left: calc(5 * var(--u)) solid #9460fb; padding-left: calc(9 * var(--u)); font-weight: 500; }
-.block-option { flex: none; display: flex; align-items: center; height: calc(38 * var(--u)); margin: 0 calc(9 * var(--u)) calc(4 * var(--u)); padding: 0 calc(16 * var(--u)); border-radius: calc(11 * var(--u)); background: #ea7c7c; color: var(--ink); font-weight: 800; }
-.block:has(.block-option) { padding-bottom: calc(8 * var(--u)); }
-.field--tall .block-option { justify-content: flex-start; }
-.block:hover { box-shadow: 0 0 0 calc(4 * var(--u)) #7d818c; }
-.block.picked { box-shadow: 0 0 0 calc(5 * var(--u)) #fff; }
-.block.here, .knot.here { box-shadow: 0 0 0 calc(6 * var(--u)) var(--orange); }
-.knot { display: grid; place-items: center; border-radius: calc(15 * var(--u)); font-size: calc(19 * var(--u)); }
-.knot b, .knot button { font-weight: 900; }
-.knot button { width: 100%; height: 100%; }
-.knot--start { background: #37e06b; color: var(--ink); }
-.knot--end { background: #d81e2c; color: #fff; }
-.field--linking .block:not(.can), .field--linking .knot:not(.can) { opacity: 0.45; }
-.field--linking .can { animation: target 1s ease-in-out infinite; cursor: pointer; }
-@keyframes target { 0%, 100% { box-shadow: 0 0 0 calc(4 * var(--u)) var(--sun); } 50% { box-shadow: 0 0 0 calc(9 * var(--u)) var(--sun); } }
-.port { position: absolute; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; translate: -50% -50%; touch-action: none; cursor: crosshair; }
-.port i { width: 21px; height: 21px; border: 4px solid #0c0c0d; border-radius: 50%; background: #fff1d6; transition: scale 0.2s var(--spring), background 0.2s; }
-.port:hover i { scale: 1.3; }
-.port--loose i { background: var(--sun); animation: beat 1.1s ease-in-out infinite; }
-@keyframes beat { 50% { scale: 1.45; } }
-.port--on i { background: var(--sun); scale: 1.4; animation: none; }
-.flow-page .emulator { height: 100%; min-height: 0; color: var(--ink); }
-.emulator header small { display: block; font-size: 14px; font-weight: 500; line-height: 1.1; }
-.flow-page .emulator-chat { overflow-y: auto; justify-content: flex-start; }
-.flow-page .emulator-chat > :first-child { margin-top: auto; }
-.flow-page .bubble { padding: 8px 13px; border-radius: 17px; border-bottom-left-radius: 5px; font-size: 18px; }
-.flow-page .bubble--me { border-radius: 17px; border-bottom-right-radius: 5px; }
-.flow-page .bubble--dots { padding-block: 13px; }
-.flow-page .note { border-radius: 14px; padding: 6px 13px; text-align: center; text-wrap: balance; }
-.answers { display: grid; gap: 7px; animation: rise 0.34s var(--spring) both; }
-.answers button { min-height: 48px; padding: 6px 16px; border-radius: 15px; background: #5a2bd0; color: #fff; font-weight: 800; box-shadow: inset 0 -4px 0 #0000004d; transition: transform 0.16s; }
-.answers button:hover { transform: scale(1.03); }
-.answers button:active { transform: scale(0.95); }
-.emulator-idle { text-wrap: balance; margin: auto; text-align: center; font-weight: 700; }
-.emulator-idle .robot { width: 136px; margin: 0 auto 12px; }
+.bot--mine { grid-template-columns: 84px 1fr auto; }
+.bot-new { width: 100%; min-height: 60px; box-shadow: inset 0 0 0 2px #4a4d55; background: none; }
+.plat--studio .app-menu { display: none; }
+.plat--studio .plat-page { padding: 0; overflow: hidden; animation: none; }
 
 /* ---------- Passeio ---------- */
 .spot { position: fixed; z-index: 9; border-radius: 26px; box-shadow: 0 0 0 5px var(--sun), 0 0 0 200vmax #0000008c; pointer-events: none; transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s; }
@@ -174,14 +118,6 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .tour-skip { min-height: 46px; padding: 0 14px; border-radius: 15px; font-weight: 700; }
 .tour-skip:hover { background: #0000001f; }
 .tour :focus-visible { outline-color: #0b5cff; }
-
-@media (max-width: 699px) {
-  .flow-page--phone { grid-template-rows: auto minmax(0, 1fr); }
-  .flow-page--phone > .board, .flow-page--phone > .tool, .flow-page--phone .flow-bar > :first-child, .flow-page--phone h2 { display: none; }
-  .flow-page--phone .flow-bar > .act { flex: 1; }
-  .flow-page--phone > .emulator { display: flex; }
-  .flow-page--phone .flow-see { display: inline-flex; }
-}
 
 @media (max-width: 460px) {
   .bot-apps { gap: 5px; }
@@ -219,10 +155,6 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .plat-back .long { display: inline; }
   .plat-back .short { display: none; }
 
-  .flow-page { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 300px; gap: 12px; }
-  .flow-bar { grid-column: 1 / -1; }
-  .flow-bar h2 { font-size: 28px; }
-  .flow-page > .emulator { grid-area: 2 / 2 / 4 / 3; display: flex; }
 }
 
 @media (min-width: 1060px) {
@@ -249,8 +181,9 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .switch { grid-column: auto; min-width: 156px; }
   .bot-apps { grid-column: auto; align-self: start; }
   .bot-flow { grid-column: auto; align-self: start; }
-  .flow-page { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 330px; }
-  .flow-page--wide { position: relative; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 330px; }
-  .flow-page--wide > .emulator { grid-row: 2; }
-  .flow-page--wide > .tool { position: absolute; left: 16px; bottom: 16px; width: 330px; z-index: 3; }
+  .bot--mine { grid-template-columns: 150px 1fr auto; align-items: center; }
+  .bot--mine .bot-face { grid-row: auto; height: 84px; }
+  .bot--mine .bot-face .robot { width: 84px; margin-top: 6px; }
+  .bot--mine .bot-text, .bot--mine .bot-flow { align-self: center; }
+  .plat--studio { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Line } from "../Icon";
 import { Langs } from "../Langs";
 import type { Copy, Lang } from "../lib/copy";
@@ -13,9 +13,16 @@ import type { PlatformCopy } from "./copy";
 import { PLATFORM } from "./copy";
 import type { Chat, Note, Status } from "./data";
 import { BOTS, CHATS, CHS, tally } from "./data";
-import { FlowEditor, FLOWS } from "./Flow";
 import { Dot, Overview, Sample } from "./Overview";
+import type { Flow } from "./studio/flow.ts";
+import { emptyFlow } from "./studio/flow.ts";
+import { SAMPLES } from "./studio/samples.ts";
+import { WORDS } from "./studio/words.ts";
 import { Tour } from "./Tour";
+
+// O editor é pesado: desce enquanto a pessoa ainda está na entrada.
+const getStudio = () => import("./studio/Studio.tsx");
+const Studio = lazy(() => getStudio().then((m) => ({ default: m.Studio })));
 
 type Tab = "overview" | "chats" | "bots";
 const TABS: Tab[] = ["overview", "chats", "bots"];
@@ -33,6 +40,7 @@ export function Platform() {
   const c = COPY[lang];
   const p = PLATFORM[lang];
 
+  useEffect(() => void getStudio(), []);
   const enter = () => {
     setGate("opening");
     setTimeout(() => setGate("open"), isCalm() ? 0 : 620);
@@ -40,7 +48,7 @@ export function Platform() {
 
   return (
     <>
-      {gate !== "shut" && <Inside key={round} c={c} p={p} lang={lang} onLang={pick} guided={round === 0} ready={gate === "open"} onRestart={() => setRound((n) => n + 1)} />}
+      {gate !== "shut" && <Inside key={round} c={c} p={p} lang={lang} onLang={pick} guided={round === 0} ready={gate === "open"} onRestart={() => setRound((n) => n + 1)} onLeave={() => setGate("shut")} />}
       {gate !== "open" && <Login c={c} p={p} lang={lang} onLang={pick} opening={gate === "opening"} onEnter={enter} />}
     </>
   );
@@ -88,14 +96,16 @@ function Login({ c, p, lang, onLang, opening, onEnter }: Shell & { opening: bool
 
 const firstTab = (): Tab => TABS.find((t) => `#${t}` === location.hash) ?? "overview";
 
-function Inside({ c, p, lang, onLang, guided, ready, onRestart }: Shell & { guided: boolean; ready: boolean; onRestart: () => void }) {
+function Inside({ c, p, lang, onLang, guided, ready, onRestart, onLeave }: Shell & { guided: boolean; ready: boolean; onRestart: () => void; onLeave: () => void }) {
   const [tab, setTab] = useState<Tab>(guided ? firstTab : "overview");
   const [filter, setFilter] = useState<Status>("waiting");
   const [openId, setOpenId] = useState<number | null>(null);
   const [chats, setChats] = useState(CHATS);
   const [sent, setSent] = useState([0, 0, 0]);
   const [bots, setBots] = useState(BOTS);
-  const [flows, setFlows] = useState(FLOWS);
+  /** Fluxos em que a pessoa mexeu. Os intocados seguem o idioma da tela. */
+  const [flows, setFlows] = useState<(Flow | undefined)[]>([undefined, undefined, undefined]);
+  const flowAt = (i: number) => flows[i] ?? SAMPLES[lang][i];
   /** Bot com o fluxo aberto. */
   const [editing, setEditing] = useState<number | null>(null);
   // Quem chega por um atalho para uma tela não passa pelo passeio.
@@ -155,9 +165,14 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart }: Shell & { guid
     setEditing(i);
     if (i === 0) did(2);
   };
+  const create = () => {
+    setFlows((all) => [...all, emptyFlow(`${WORDS[lang].myFlow} ${all.length - 2}`)]);
+    setEditing(flows.length);
+    endTour();
+  };
 
   return (
-    <div className="plat" inert={!ready}>
+    <div className={`plat ${editing === null ? "" : "plat--studio"}`} inert={!ready}>
       <h1 className="only-reader">{p.heading}</h1>
       <header className="plat-bar">
         <a className="plat-back" href="/">
@@ -212,16 +227,22 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart }: Shell & { guid
           />
         )}
         {tab === "bots" && editing !== null && (
-          <FlowEditor
-            key={editing}
-            p={p}
-            words={p.flows[editing]}
-            flow={flows[editing]}
-            onFlow={(f) => setFlows((all) => all.map((x, i) => (i === editing ? f(x) : x)))}
-            onBack={() => setEditing(null)}
-            onLinked={() => did(3)}
-            onTest={endTour}
-          />
+          <Suspense>
+            <Studio
+              lang={lang}
+              flow={flowAt(editing)}
+              names={flows.map((_, i) => flowAt(i).name)}
+              current={editing}
+              onFlow={(f) => setFlows((all) => all.map((x, i) => (i === editing ? f : x)))}
+              onOpen={setEditing}
+              onCreate={create}
+              onBack={() => setEditing(null)}
+              onLeave={onLeave}
+              onTips={() => guide(3)}
+              onPicked={() => did(3)}
+              onTested={endTour}
+            />
+          </Suspense>
         )}
         {tab === "bots" && editing === null && (
           <ul className="bots">
@@ -255,6 +276,25 @@ function Inside({ c, p, lang, onLang, guided, ready, onRestart }: Shell & { guid
                 </li>
               );
             })}
+            {flows.slice(3).map((f, i) => (
+              <li key={`my-${i}`} className="card bot bot--mine">
+                <span className="bot-face" aria-hidden="true">
+                  <Robot asleep />
+                </span>
+                <div className="bot-text">
+                  <h3>{f!.name}</h3>
+                </div>
+                <button type="button" className="act act--main bot-flow" aria-label={`${p.openFlow}: ${f!.name}`} onClick={() => edit(i + 3)}>
+                  {p.openFlow}
+                </button>
+              </li>
+            ))}
+            <li>
+              <button type="button" className="act bot-new" onClick={create}>
+                <Line d="M12 5v14M5 12h14" />
+                {WORDS[lang].create}
+              </button>
+            </li>
           </ul>
         )}
       </main>

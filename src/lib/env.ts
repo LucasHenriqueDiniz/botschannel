@@ -12,9 +12,12 @@ const media = (query: string) => {
 };
 
 const wide = media("(min-width: 1060px)");
+const roomy = media("(min-width: 900px)");
 const calm = media("(prefers-reduced-motion: reduce)");
 
 export const useWide = () => useSyncExternalStore(wide.sub, wide.get);
+/** Cabe o editor de fluxo com os painéis dos lados. */
+export const useRoomy = () => useSyncExternalStore(roomy.sub, roomy.get);
 export const useCalm = () => useSyncExternalStore(calm.sub, calm.get);
 export const isCalm = calm.get;
 

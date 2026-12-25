@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PlatformCopy } from "./copy";
 
 /** O que cada dica aponta, pelo atributo data-tour. */
-const POINTS = ["tiles", "take", "flow", "loose", "test"] as const;
+const POINTS = ["tiles", "take", "flow", "block", "test"] as const;
 export const LAST = POINTS.length - 1;
 
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -15,7 +15,8 @@ export function Tour({ p, step, text, onStep, onEnd }: { p: PlatformCopy; step: 
 
   useEffect(() => {
     const find = () => [...document.querySelectorAll(`[data-tour="${POINTS[step]}"]`)];
-    for (const x of find()) x.scrollIntoView({ block: "nearest", behavior: "instant" });
+    // Dentro do fluxo não há o que rolar: o editor já mostra o bloco.
+    for (const x of find()) if (!x.closest(".react-flow")) x.scrollIntoView({ block: "nearest", behavior: "instant" });
     next.current?.focus({ preventScroll: true });
     let id = 0;
     let last = "";
