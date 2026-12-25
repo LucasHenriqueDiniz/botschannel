@@ -220,7 +220,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .studio-top p { margin-top: 12px; max-width: 46ch; font-weight: 500; }
 .bench { --u: 1px; display: grid; gap: 16px; min-width: 0; }
 .tray { display: flex; flex-wrap: wrap; gap: 10px; }
-.piece { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 17px 6px 13px; border: 5px solid var(--ink); border-radius: 18px; font-weight: 800; transition: transform 0.2s var(--spring), opacity 0.2s; }
+.piece { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 17px 6px 13px; border: 5px solid var(--ink); border-radius: 18px; font-weight: 800; font-size: 19px; transition: transform 0.2s var(--spring), opacity 0.2s; }
 .piece:hover:not([aria-disabled="true"]) { transform: translateX(8px) rotate(-2deg); }
 .piece:active:not([aria-disabled="true"]) { transform: scale(0.93); }
 .piece[aria-disabled="true"] { opacity: 0.45; cursor: default; }
@@ -272,14 +272,19 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 /* ---------- Equipe ---------- */
 .team { background: var(--mint); padding-block: 26px 20px; }
 .people { display: grid; gap: 16px; margin-top: 26px; }
-.person { display: flex; align-items: center; gap: 18px; min-width: 0; padding: 18px; border: 5px solid var(--ink); border-radius: 32px; background: #fff; line-height: 1.2; }
+.person { position: relative; display: flex; align-items: center; gap: 18px; min-width: 0; padding: 18px; border: 5px solid var(--ink); border-radius: 32px; background: #fff; line-height: 1.2; transition: transform 0.35s var(--spring); }
+.person:has(.person-main:hover) { transform: translateY(-6px) rotate(-0.7deg); }
 .person h3 { font-size: 27px; font-weight: 900; }
 .person h3 + p { margin-top: 3px; font-weight: 600; }
-.person-face { flex: none; align-self: stretch; width: 104px; min-height: 124px; display: grid; align-items: end; border-radius: 20px; background: var(--orange); overflow: hidden; }
-.person:nth-child(2) .person-face { background: var(--violet); }
-.person-face .robot { width: 122px; margin: 12px -9px -28px; }
+.person-face { flex: none; display: block; width: 126px; height: auto; border-radius: 22px; background: var(--orange); }
 .person-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 .person-links a, .rescue a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 15px; background: var(--ink); color: #fff; font-weight: 800; text-decoration: none; transition: transform 0.25s var(--spring); }
+.person-links a { position: relative; z-index: 1; }
+.person-links .person-main { position: static; background: var(--orange); color: var(--ink); }
+.person-main::after { content: ""; position: absolute; inset: 0; border-radius: 27px; }
+.person-links .person-main:hover { transform: none; }
+.person-links .person-main:focus-visible { outline: 0; }
+.person-main:focus-visible::after { outline: 4px solid #0b5cff; outline-offset: 7px; }
 .person-links a:hover, .rescue a:hover { transform: scale(1.05) rotate(-1.5deg); }
 .rescue { display: grid; gap: 8px; justify-items: start; margin-top: 30px; }
 .rescue h3 { font-size: 27px; font-weight: 900; }
@@ -413,8 +418,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
   .use-chat { height: 240px; font-size: 20px; }
   .person { padding: 22px; gap: 26px; }
   .person h3 { font-size: 34px; }
-  .person-face { width: 150px; min-height: 168px; }
-  .person-face .robot { width: 168px; }
+  .person-face { width: 180px; }
   .bed { height: 340px; border-radius: 48px; display: grid; justify-items: center; align-items: end; }
   .bed .robot { width: 330px; margin: 0 0 -80px; }
   .top nav { margin-right: 6px; }
@@ -441,8 +445,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
   .lead { font-size: 17px; line-height: 1.3; text-wrap: wrap; }
   .hint { margin-top: 0; text-wrap: wrap; }
   .person { gap: 14px; padding: 14px; }
-  .person-face { width: 88px; min-height: 118px; }
-  .person-face .robot { width: 106px; }
+  .person-face { width: 104px; align-self: flex-start; }
   .person-links a { padding: 0 13px; font-size: 16.5px; }
   .week .chip { gap: 5px; padding-inline: 8px; font-size: 14.5px; }
   .week-apps { gap: 5px; }

@@ -9,7 +9,8 @@ export type Choice = Of<"singleChoice", { message: string; options: Option[]; sa
 export type Card = Choice | Of<"message", { message: string }> | Of<"link", { text: string; url: string }> | Of<"media", { kind: MediaKind; message: string; src: string }> | Of<"capture", { message: string; save: string }> | Of<"wait", { seconds: number }>;
 export type CardType = Card["type"];
 export type VarType = "string" | "number" | "boolean";
-export type Var = { name: string; type: VarType; description: string; start: string };
+/** `linked` vem de Configurações: aqui só se lê. */
+export type Var = { name: string; type: VarType; description: string; start: string; linked?: boolean };
 export type Block = { id: string; kind: "start" | "block" | "end"; x: number; y: number; title: string; description: string; cards: Card[] };
 /** `out` é "output", a saída de baixo, ou o id da opção de onde o fio sai. */
 export type Edge = { from: string; out: string; to: string };

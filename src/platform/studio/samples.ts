@@ -85,12 +85,13 @@ const pizza = (t: T): Flow => ({
   vars: [
     { name: t("sabor", "flavor"), type: "string", description: "", start: "" },
     { name: t("nome", "name"), type: "string", description: "", start: "" },
-    { name: t("recado", "note"), type: "string", description: "", start: "" }
+    { name: t("recado", "note"), type: "string", description: "", start: "" },
+    { name: t("abre", "opens"), type: "string", description: t("Vem de Configurações", "Comes from Settings"), start: t("10h", "10 am"), linked: true }
   ],
   blocks: [
     ...ends(530),
-    block("closed", 0, 110, t("Fora do horário", "After hours"), t("Responde quando a cozinha está fechada.", "Answers while the kitchen is closed."),
-      { type: "message", message: t("Oi! A cozinha está fechada agora. Abrimos às 18h.", "Hi! The kitchen is closed now. We open at 6 pm.") },
+    block("closed", 0, 110, t("Fora do horário", "After hours"), t("Responde quando a pizzaria está fechada.", "Answers while the pizza place is closed."),
+      { type: "message", message: t("Oi! A pizzaria está fechada agora. Abrimos às {{abre}}.", "Hi! The pizza place is closed now. We open at {{opens}}.") },
       { type: "singleChoice", message: t("Enquanto isso, quer…", "Meanwhile, would you like to…"), options: opts("c", t("Ver o cardápio", "See the menu"), t("Deixar um recado", "Leave a note"), t("Nada, valeu", "Nothing, thanks")), save: "" }),
     block("menu", 400, 0, t("Cardápio", "Menu"), "",
       { type: "media", kind: "image", message: t("A pedida da casa: marguerita. 🍕", "The house favorite: margherita. 🍕"), src: "/demo/pizza.svg" },
@@ -100,7 +101,7 @@ const pizza = (t: T): Flow => ({
       { type: "message", message: t("Guardei: “{{recado}}”.", "Saved: “{{note}}”.") }),
     block("saved", 800, 60, t("Anotado", "Written down"), "",
       { type: "capture", message: t("Em que nome eu anoto?", "Under what name?"), save: t("nome", "name") },
-      { type: "message", message: t("Anotado, {{nome}}: uma {{sabor}}. Às 18h a gente chama você para confirmar.", "Got it, {{name}}: one {{flavor}}. We'll message you at 6 pm to confirm.") }),
+      { type: "message", message: t("Anotado, {{nome}}: uma {{sabor}}. Às {{abre}} a gente chama você para confirmar.", "Got it, {{name}}: one {{flavor}}. We'll message you at {{opens}} to confirm.") }),
     block("bye", 800, 320, t("Despedida", "Goodbye"), "",
       { type: "message", message: t("Até mais tarde! 🌙", "See you later! 🌙") })
   ],
