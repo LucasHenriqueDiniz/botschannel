@@ -1,4 +1,5 @@
 import type { Copy } from "../lib/copy";
+import { RescueBoat } from "../rescue/Boat";
 
 export function Team({ c }: { c: Copy }) {
   const t = c.team;
@@ -11,9 +12,17 @@ export function Team({ c }: { c: Copy }) {
           <Person name="Gabriel Soares" photo="gabriel" alt={t.photo} role={t.gabriel} linkedin="https://www.linkedin.com/in/imgabrieldev/" links={[["GitHub", "https://github.com/imgabrieldev"]]} />
         </div>
         <div className="rescue">
-          <h3>Resgate RS</h3>
-          <p>{t.rescue}</p>
-          <a href="https://github.com/BotsChannel/resgate-rs">{t.code}</a>
+          <div className="rescue-text">
+            <h3>Resgate RS</h3>
+            <p>{t.rescue}</p>
+            <p className="rescue-go">
+              <a href="/resgate-rs">{t.rescueOpen}</a>
+              <a href="https://github.com/BotsChannel/resgate-rs">{t.code}</a>
+            </p>
+          </div>
+          <div className="rescue-boat">
+            <RescueBoat />
+          </div>
         </div>
       </div>
     </section>

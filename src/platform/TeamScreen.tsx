@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { Line } from "../Icon";
+import { Sheet } from "../Sheet";
 import type { PlatformCopy } from "./copy";
-import { Barred, Face, firstName, PERM_SIGN, roleText, Sheet, SIGN, SwitchRow, teamText } from "./parts";
+import { Barred, Face, firstName, PERM_SIGN, roleText, SIGN, SwitchRow, teamText } from "./parts";
 import type { Member, Perm, Role, Staff, Team } from "./staff.ts";
 import * as S from "./staff.ts";
 

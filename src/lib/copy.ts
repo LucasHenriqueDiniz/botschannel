@@ -139,7 +139,8 @@ const pt = {
     gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfólio",
     photo: "Foto de",
-    rescue: "Nosso código aberto para procurar pessoas desaparecidas e reunir famílias, feito para a enchente no Rio Grande do Sul.",
+    rescue: "Uma página aberta para procurar pessoas desaparecidas, feita em três dias na enchente de maio de 2024 no Rio Grande do Sul.",
+    rescueOpen: "Ver como funcionava",
     code: "Ver o código"
   },
   end: {
@@ -283,7 +284,8 @@ const en: typeof pt = {
     gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfolio",
     photo: "Photo of",
-    rescue: "Our open source code to look for missing people and reunite families, made for the floods in Rio Grande do Sul, Brazil.",
+    rescue: "An open page to look for missing people, made in three days during the May 2024 flood in Rio Grande do Sul, Brazil.",
+    rescueOpen: "See how it worked",
     code: "See the code"
   },
   end: {

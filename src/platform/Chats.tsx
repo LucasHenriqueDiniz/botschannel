@@ -4,11 +4,12 @@ import type { Copy } from "../lib/copy";
 import { isCalm } from "../lib/env";
 import { CHANNELS } from "../lib/flow";
 import { Robot } from "../Robot";
+import { Sheet } from "../Sheet";
 import type { PlatformCopy } from "./copy";
 import type { Chat, Said, Status } from "./data";
 import { STATUS, TONE } from "./data";
 import { Dot } from "./Overview";
-import { Barred, Face, firstName, roleText, Sheet, SIGN, teamText } from "./parts";
+import { Barred, Face, firstName, roleText, SIGN, teamText } from "./parts";
 import type { Perm, Staff } from "./staff.ts";
 import { can, memberOf, roleOf } from "./staff.ts";
 

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useId } from "react";
 import { Line } from "../Icon";
 import type { PlatformCopy } from "./copy";
 import type { Perm, Role, Staff, Team } from "./staff.ts";
@@ -72,26 +72,5 @@ export function SwitchRow({ on, label, onChange, hint, disabled, sign }: SwitchP
       </span>
       <i />
     </button>
-  );
-}
-
-/** Janela por cima da tela. O navegador prende o foco nela e o devolve a quem abriu. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: (close: () => void) => React.ReactNode }) {
-  const box = useRef<HTMLDialogElement>(null);
-  const id = useId();
-  useEffect(() => box.current!.showModal(), []);
-  const close = () => box.current!.close();
-  /** O fundo escuro é da própria janela: vale o toque fora do retângulo dela, e não na barra de rolagem. */
-  const outside = (e: React.PointerEvent) => {
-    const r = box.current!.getBoundingClientRect();
-    return e.target === box.current && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
-  };
-  return (
-    <dialog ref={box} className="sheet" aria-labelledby={id} onClose={onClose} onPointerDown={(e) => outside(e) && close()}>
-      <div className="sheet-in">
-        <h2 id={id}>{title}</h2>
-        {children(close)}
-      </div>
-    </dialog>
   );
 }
