@@ -22,8 +22,8 @@ export function Hour({ at }: { at: number }) {
           </linearGradient>
         </defs>
         <path d="M0 0h300v180H0z" fill={`url(#sky-${at})`} />
-        {s.night && <path d="M66 34h.1M112 58h.1M150 24h.1M88 76h.1M236 30h.1M198 62h.1M262 70h.1M30 50h.1" stroke="#f3ead0" strokeWidth="4" strokeLinecap="round" opacity="0.8" />}
-        {s.moon && <path d="M206 78A16 16 0 1 1 206 108 15 15 0 0 0 206 78z" fill="#f3ead0" />}
+        {s.night && <path d="M66 34h.1M112 58h.1M150 24h.1M88 76h.1M252 26h.1M186 56h.1M262 70h.1M30 50h.1" stroke="#f3ead0" strokeWidth="4" strokeLinecap="round" opacity="0.8" />}
+        {s.moon && <path d="M212 28A16 16 0 1 1 212 58 15 15 0 0 0 212 28z" fill="#f3ead0" />}
         {s.sun && <circle cx={s.sun[0]} cy={s.sun[1]} r="40" fill={s.sun[2]} opacity="0.18" />}
         {s.sun && <circle cx={s.sun[0]} cy={s.sun[1]} r="22" fill={s.sun[2]} />}
         <g fill={s.roof}>
