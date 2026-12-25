@@ -19,7 +19,8 @@ const pt = {
     lead: "Crie seu atendente virtual sem programar, para WhatsApp, Telegram e Instagram.",
     hintWide: "Toque numa resposta: o bloco que fala acende. Troque de celular: o fluxo é o mesmo.",
     hintTall: "Toque numa resposta e veja o bloco falar.",
-    note: "Fluxo de exemplo: a assistente do Include Gurias, projeto da UERGS.",
+    note: ["Fluxo de exemplo: a assistente do", ", projeto da UERGS."],
+    newTab: "abre em outra aba",
     front: "Trazer para a frente"
   },
   chat: {
@@ -48,7 +49,7 @@ const pt = {
     rowChoice: "Escolha uma opção",
     rowPick: "Escolha uma das áreas",
     rowMenu: "Ver área",
-    rowMedia: "imagem da área",
+    rowMedia: "foto da cientista",
     rowName: "{{guriaName}}",
     rowDesc: "{{guriaDescription}}",
     rowAbout: "O projeto Include Gurias é",
@@ -66,11 +67,11 @@ const pt = {
   },
   areas: { math: "Matemática", physics: "Física", chemistry: "Química", biology: "Biologia", astronomy: "Astronomia" },
   people: {
-    math: ["Maryam Mirzakhani", "Primeira mulher a receber a Medalha Fields, em 2014."],
-    physics: ["Sonja Ashauer", "Primeira brasileira com doutorado em física, em 1948, por Cambridge."],
-    chemistry: ["Marie Curie", "Nobel de Química de 1911, pela descoberta do rádio e do polônio."],
-    biology: ["Bertha Lutz", "Bióloga do Museu Nacional. Estudou anfíbios e lutou pelo voto feminino."],
-    astronomy: ["Vera Rubin", "Mediu a rotação das galáxias e achou evidências da matéria escura."]
+    math: ["Maryam Mirzakhani", "Primeira mulher a receber a Medalha Fields, em 2014.", "Maryam Mirzakhani na entrega da Medalha Fields, em Seul, em 2014."],
+    physics: ["Sonja Ashauer", "Primeira brasileira com doutorado em física, em 1948, por Cambridge.", "Retrato de Sonja Ashauer, em preto e branco."],
+    chemistry: ["Marie Curie", "Nobel de Química de 1911, pela descoberta do rádio e do polônio.", "Retrato de Marie Curie por volta de 1920, em preto e branco."],
+    biology: ["Bertha Lutz", "Bióloga do Museu Nacional. Estudou anfíbios e lutou pelo voto feminino.", "Bertha Lutz sorrindo, em 1925. Foto em preto e branco."],
+    astronomy: ["Vera Rubin", "Mediu a rotação das galáxias e achou evidências da matéria escura.", "Vera Rubin, de óculos, medindo espectros em 1974. Foto em preto e branco."]
   },
   path: {
     title: "O caminho de uma mensagem",
@@ -139,14 +140,18 @@ const pt = {
     gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfólio",
     photo: "Foto de",
-    rescue: "Nosso código aberto para procurar pessoas desaparecidas e reunir famílias, feito para a enchente no Rio Grande do Sul.",
+    rescue: "Uma página aberta para procurar pessoas desaparecidas, feita em três dias na enchente de maio de 2024 no Rio Grande do Sul.",
     code: "Ver o código"
   },
   end: {
     title: "Encerramos as atividades.",
     text: "Infelizmente, o projeto e o atendimento terminaram em dezembro de 2024. A demonstração da plataforma continua aberta.",
     org: "Bots Channel no GitHub",
-    marks: "WhatsApp, Telegram e Instagram são marcas de seus donos e não têm ligação com o Bots Channel."
+    marks: "WhatsApp, Telegram e Instagram são marcas de seus donos e não têm ligação com o Bots Channel.",
+    credits: "Créditos das fotos",
+    by: "Foto",
+    free: "domínio público",
+    cut: "Do Wikimedia Commons, só recortadas. Os recortes seguem a mesma licença da foto."
   }
 };
 
@@ -163,7 +168,8 @@ const en: typeof pt = {
     lead: "Build your virtual assistant without code, for WhatsApp, Telegram and Instagram.",
     hintWide: "Tap a reply: the block that speaks lights up. Switch phones: the flow is the same.",
     hintTall: "Tap a reply and watch the block speak.",
-    note: "Sample flow: the assistant for Include Gurias, a UERGS project.",
+    note: ["Sample flow: the assistant for", ", a UERGS project."],
+    newTab: "opens in a new tab",
     front: "Bring to front"
   },
   chat: {
@@ -192,7 +198,7 @@ const en: typeof pt = {
     rowChoice: "Choose an option",
     rowPick: "Pick one of the fields",
     rowMenu: "See field",
-    rowMedia: "field picture",
+    rowMedia: "scientist photo",
     rowName: "{{guriaName}}",
     rowDesc: "{{guriaDescription}}",
     rowAbout: "Include Gurias is a UERGS",
@@ -210,11 +216,11 @@ const en: typeof pt = {
   },
   areas: { math: "Mathematics", physics: "Physics", chemistry: "Chemistry", biology: "Biology", astronomy: "Astronomy" },
   people: {
-    math: ["Maryam Mirzakhani", "First woman to receive the Fields Medal, in 2014."],
-    physics: ["Sonja Ashauer", "First Brazilian woman with a PhD in physics, from Cambridge, in 1948."],
-    chemistry: ["Marie Curie", "Nobel Prize in Chemistry in 1911, for discovering radium and polonium."],
-    biology: ["Bertha Lutz", "Biologist at Brazil's National Museum. She studied frogs and fought for women's vote."],
-    astronomy: ["Vera Rubin", "Measured how galaxies rotate and found evidence of dark matter."]
+    math: ["Maryam Mirzakhani", "First woman to receive the Fields Medal, in 2014.", "Maryam Mirzakhani receiving the Fields Medal in Seoul, in 2014."],
+    physics: ["Sonja Ashauer", "First Brazilian woman with a PhD in physics, from Cambridge, in 1948.", "Black and white portrait of Sonja Ashauer."],
+    chemistry: ["Marie Curie", "Nobel Prize in Chemistry in 1911, for discovering radium and polonium.", "Black and white portrait of Marie Curie, around 1920."],
+    biology: ["Bertha Lutz", "Biologist at Brazil's National Museum. She studied frogs and fought for women's vote.", "Bertha Lutz smiling, in 1925. Black and white photo."],
+    astronomy: ["Vera Rubin", "Measured how galaxies rotate and found evidence of dark matter.", "Vera Rubin, wearing glasses, measuring spectra in 1974. Black and white photo."]
   },
   path: {
     title: "The path of a message",
@@ -283,14 +289,18 @@ const en: typeof pt = {
     gabriel: "Co-founder & Software Engineer",
     portfolio: "Portfolio",
     photo: "Photo of",
-    rescue: "Our open source code to look for missing people and reunite families, made for the floods in Rio Grande do Sul, Brazil.",
+    rescue: "An open page to look for missing people, made in three days during the May 2024 flood in Rio Grande do Sul, Brazil.",
     code: "See the code"
   },
   end: {
     title: "We have closed.",
     text: "Sadly, the project and the support ended in December 2024. The platform demo is still open.",
     org: "Bots Channel on GitHub",
-    marks: "WhatsApp, Telegram and Instagram are trademarks of their owners and have no link to Bots Channel."
+    marks: "WhatsApp, Telegram and Instagram are trademarks of their owners and have no link to Bots Channel.",
+    credits: "Photo credits",
+    by: "Photo",
+    free: "public domain",
+    cut: "From Wikimedia Commons, only cropped. The crops follow the same license as the photo."
   }
 };
 

@@ -81,13 +81,26 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   const id = useId();
   useEffect(() => box.current!.showModal(), []);
   const close = () => box.current!.close();
-  /** O fundo escuro é da própria janela: vale o toque fora do retângulo dela, e não na barra de rolagem. */
-  const outside = (e: React.PointerEvent) => {
+  const from = useRef(false);
+  /**
+   * O fundo escuro é da própria janela: vale o clique que começa e termina fora do retângulo dela.
+   * Fechar já no toque deixaria o resto do clique cair no que está atrás.
+   */
+  const outside = (e: React.MouseEvent) => {
     const r = box.current!.getBoundingClientRect();
     return e.target === box.current && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
   };
   return (
-    <dialog ref={box} className="sheet" aria-labelledby={id} onClose={onClose} onPointerDown={(e) => outside(e) && close()}>
+    <dialog
+      ref={box}
+      className="sheet"
+      aria-labelledby={id}
+      onClose={onClose}
+      onPointerDown={(e) => {
+        from.current = outside(e);
+      }}
+      onClick={(e) => from.current && outside(e) && close()}
+    >
       <div className="sheet-in">
         <h2 id={id}>{title}</h2>
         {children(close)}
