@@ -51,9 +51,11 @@ export function Tour({ p, steps, step, text, onStep, onEnd }: { p: PlatformCopy;
   const place: React.CSSProperties = { width, left: 12, bottom: 12 };
   if (box) {
     place.left = Math.max(12, Math.min(W - width - 12, (box.left + box.right - width) / 2));
-    if (box.bottom + 190 < H) Object.assign(place, { top: box.bottom + 18, bottom: "auto" });
+    // Alvo alto: o que vem embaixo dele costuma ser o próximo passo, e fica livre quando há lugar do lado.
+    const beside = box.left > width + 40;
+    if (box.bottom + 190 < H && !(beside && box.bottom - box.top > 260)) Object.assign(place, { top: box.bottom + 18, bottom: "auto" });
     // Ao lado, se couber: em cima ela taparia a conversa.
-    else if (box.left > width + 40) Object.assign(place, { left: box.left - width - 20, bottom: Math.max(12, H - box.bottom) });
+    else if (beside) Object.assign(place, { left: box.left - width - 20, bottom: Math.max(12, H - box.bottom) });
     // Alvo alto em tela baixa: a dica sobe para deixar a conversa à vista.
     else if (box.top > 190) Object.assign(place, box.bottom - box.top > 160 ? { top: 68, bottom: "auto" } : { bottom: H - box.top + 18 });
   }
