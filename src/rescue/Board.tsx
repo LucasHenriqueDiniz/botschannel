@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Lang } from "../lib/copy";
 import { Sheet } from "../Sheet";
 import type { RescueCopy } from "./copy";
@@ -12,6 +12,7 @@ const STATUS: (Status | null)[] = [null, "missing", "found"];
 export function Board({ c, lang }: { c: RescueCopy; lang: Lang }) {
   const [filter, setFilter] = useState<Filter>(EVERYONE);
   const [open, setOpen] = useState<Person | null>(null);
+  const name = useRef<HTMLInputElement>(null);
   const list = search(filter);
   const set = (part: Partial<Filter>) => setFilter({ ...filter, ...part });
   const pick = (label: string, options: string[], value: number | null, onPick: (n: number | null) => void) => (
@@ -37,7 +38,7 @@ export function Board({ c, lang }: { c: RescueCopy; lang: Lang }) {
         <search className="board-find">
           <label className="board-name">
             {c.search}
-            <input type="search" value={filter.name} placeholder={c.searchHint} autoComplete="off" onChange={(e) => set({ name: e.target.value })} />
+            <input ref={name} type="search" value={filter.name} placeholder={c.searchHint} autoComplete="off" onChange={(e) => set({ name: e.target.value })} />
           </label>
           {pick(c.city, c.cities, filter.city, (city) => set({ city }))}
           {pick(c.age, c.ages, filter.age, (age) => set({ age }))}
@@ -53,7 +54,14 @@ export function Board({ c, lang }: { c: RescueCopy; lang: Lang }) {
           {list.length ? c.shown(list.length) : c.empty}
         </p>
         {list.length === 0 && (
-          <button type="button" className="board-clear" onClick={() => setFilter(EVERYONE)}>
+          <button
+            type="button"
+            className="board-clear"
+            onClick={() => {
+              setFilter(EVERYONE);
+              name.current!.focus(); // o botão some, e o foco não pode sumir com ele
+            }}
+          >
             {c.clear}
           </button>
         )}
