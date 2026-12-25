@@ -1,3 +1,4 @@
+import { useHashStart } from "../lib/env";
 import { useLang } from "../lib/lang";
 import { Langs } from "../Langs";
 import { Logo } from "../Robot";
@@ -12,6 +13,7 @@ const CODE = "https://github.com/BotsChannel/resgate-rs";
 export function Rescue() {
   const [lang, pick] = useLang(RESCUE);
   const c = RESCUE[lang];
+  useHashStart();
   return (
     <div className="rs">
       <header>
@@ -90,7 +92,7 @@ const Clouds = () => (
   </svg>
 );
 
-/** Cada horário tem o céu daquela hora por cima da mesma água. */
+/** Cada horário tem o céu daquela hora: em maio, o sol nasce no estado perto das 7h e se põe antes das 18h. */
 const Days = ({ c }: { c: RescueCopy }) => (
   <section className="days" aria-labelledby="days-title">
     <div className="wrap">

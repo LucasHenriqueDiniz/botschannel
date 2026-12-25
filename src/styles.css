@@ -488,7 +488,7 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 }
 
 /* ---------- Aparelho lento: o enfeite que nunca para fica quieto. Quem decide é lib/env.ts ---------- */
-.lite :is(.hashes, .wave, .spin) { animation-play-state: paused; }
+.lite :is(.hashes, .wave, .spin, .rescue-boat), .lite .rescue::after { animation-play-state: paused; }
 .lite :is(.robot, .robot *, .picks button, .awake .pod-bot, .pod-zz text, .bed i) { animation: none; }
 .lite .pod-zz text { opacity: 1; }
 

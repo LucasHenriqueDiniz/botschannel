@@ -123,7 +123,7 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
 
 /* ---------- A rua seca ---------- */
 .after { overflow: clip; padding-top: 24px; background: linear-gradient(#cfe3e0, #eadfc4 80%); }
-.after-text { display: grid; gap: 18px; }
+.after-text { position: relative; z-index: 1; display: grid; gap: 18px; }
 .after-text > div { display: grid; gap: 20px; max-width: 580px; font-size: 20px; font-weight: 500; }
 .dry { margin-top: -10px; }
 .dry svg { display: block; position: relative; left: 50%; width: max(100%, 1080px); height: auto; transform: translateX(-50%); }
@@ -165,7 +165,6 @@ html:has(.rs) { background: #142c3a; scroll-padding-top: 12px; }
   .days-when b { font-size: 40px; }
   .how-text { grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; }
   .flood, .dry { margin-top: -70px; }
-  .after-text { position: relative; z-index: 1; }
   .board-find { grid-template-columns: 2fr 1.1fr 1fr auto; align-items: end; }
   .board-status { grid-column: auto; }
   .board-status button { min-height: 42px; padding: 0 14px; }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Copy, Lang } from "./lib/copy";
 import { COPY } from "./lib/copy";
-import { isCalm, useWide } from "./lib/env";
+import { isCalm, useHashStart, useWide } from "./lib/env";
 import { useLang } from "./lib/lang";
 import { Langs } from "./Langs";
 import { Logo, Robot } from "./Robot";
@@ -17,10 +17,7 @@ export function App() {
   const wide = useWide();
   const c = COPY[lang];
 
-  // A página nasce depois do carregamento: um endereço com #painel precisa rolar aqui.
-  useEffect(() => {
-    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-  }, []);
+  useHashStart();
 
   // Os olhos do robô seguem o ponteiro.
   useEffect(() => {

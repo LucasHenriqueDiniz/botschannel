@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 const media = (query: string) => {
   const m = window.matchMedia(query);
@@ -20,6 +20,12 @@ export const useWide = () => useSyncExternalStore(wide.sub, wide.get);
 export const useRoomy = () => useSyncExternalStore(roomy.sub, roomy.get);
 export const useCalm = () => useSyncExternalStore(calm.sub, calm.get);
 export const isCalm = calm.get;
+
+/** A página nasce depois do carregamento: um endereço com #painel precisa rolar aqui. */
+export const useHashStart = () =>
+  useEffect(() => {
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, []);
 
 /** Chama `cb(true|false)` quando o elemento entra ou sai da tela, ou a aba some. */
 export const watchVisible = (el: Element, cb: (on: boolean) => void, margin = "0px"): (() => void) => {
