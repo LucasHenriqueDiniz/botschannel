@@ -1,5 +1,7 @@
 // O mesmo bairro duas vezes: alagado ao amanhecer, no alto da página, e seco de dia, no fim.
 // A água e os barcos são camadas soltas, que o navegador move sem redesenhar a cena.
+import { useEffect, useRef } from "react";
+import { isCalm, loopWhileVisible } from "../lib/env";
 import { Canoe, Dog, Person, RescueBoat } from "./Boat";
 
 type Look = { walls: string[]; roofs: string[]; pane: string; frame: string; pole: string; far: string; near: string; tree: string; tower: string };
@@ -85,8 +87,11 @@ const Wires = ({ look }: { look: Look }) => (
 );
 
 export function Flood({ label }: { label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Só mede os quadros: em aparelho lento, a água para. A regra é a mesma do site.
+  useEffect(() => (isCalm() ? undefined : loopWhileVisible(box.current!, () => {})), []);
   return (
-    <div className="flood" role="img" aria-label={label}>
+    <div ref={box} className="flood" role="img" aria-label={label}>
       <div className="flood-in">
         <i className="flood-sun" />
         <svg className="flood-street" viewBox="0 0 1600 520" aria-hidden="true">

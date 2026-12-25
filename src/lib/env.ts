@@ -21,9 +21,11 @@ export const useRoomy = () => useSyncExternalStore(roomy.sub, roomy.get);
 export const useCalm = () => useSyncExternalStore(calm.sub, calm.get);
 export const isCalm = calm.get;
 
-/** A página nasce depois do carregamento: um endereço com #painel precisa rolar aqui. */
+/** A página nasce depois do carregamento: um endereço com #painel precisa rolar aqui. Quem recarrega ou volta fica onde estava. */
 export const useHashStart = () =>
   useEffect(() => {
+    const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (visit?.type === "reload" || visit?.type === "back_forward") return;
     if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
   }, []);
 

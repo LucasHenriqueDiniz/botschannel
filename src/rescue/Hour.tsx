@@ -1,11 +1,11 @@
 /** O céu em cada horário da lista. Às 2h15 a lua, quase nova, ainda não tinha nascido. */
-type Sky = { top: string; low: string; sun?: [number, number, string]; moon?: boolean; night?: boolean; water: string; roof: string };
+type Sky = { top: string; low: string; sun?: [number, number, string]; moon?: boolean; night?: boolean; water: string; roof: string; crew: string };
 const SKIES: Sky[] = [
-  { top: "#0a1622", low: "#1f3a4e", night: true, water: "#1c3745", roof: "#070f17" },
-  { top: "#14243f", low: "#5a5f80", moon: true, night: true, water: "#33485e", roof: "#101a2b" },
-  { top: "#4b4a6c", low: "#ef8a5b", sun: [84, 100, "#ffc27d"], water: "#8a6a68", roof: "#33283a" },
-  { top: "#7fb0c0", low: "#dfe8dc", sun: [96, 40, "#fff6d8"], water: "#7f9a92", roof: "#6d4a45" },
-  { top: "#173042", low: "#8d7484", night: true, water: "#3f5563", roof: "#0f1d29" }
+  { top: "#0a1622", low: "#1f3a4e", night: true, water: "#1c3745", roof: "#070f17", crew: "#64819b" },
+  { top: "#14243f", low: "#5a5f80", moon: true, night: true, water: "#33485e", roof: "#101a2b", crew: "#0e1626" },
+  { top: "#4b4a6c", low: "#ef8a5b", sun: [84, 100, "#ffc27d"], water: "#8a6a68", roof: "#33283a", crew: "#26232f" },
+  { top: "#7fb0c0", low: "#dfe8dc", sun: [96, 40, "#fff6d8"], water: "#7f9a92", roof: "#6d4a45", crew: "#26323c" },
+  { top: "#173042", low: "#8d7484", night: true, water: "#3f5563", roof: "#0f1d29", crew: "#0f1d29" }
 ];
 
 export function Hour({ at }: { at: number }) {
@@ -41,7 +41,7 @@ export function Hour({ at }: { at: number }) {
         {lamp && <path d="M184 128l-86-22v40z" fill="#ffe9b0" opacity="0.45" />}
         <path d="M176 134h66q-6 18-16 18h-38q-9-2-12-18z" fill="#c4573f" />
         <path d="M176 134h66l-2 6h-62z" fill="#f1e7d6" />
-        <g fill={s.night ? "#46607a" : "#26323c"}>
+        <g fill={s.crew}>
           <path d="M194 134v-12q0-7 7-7t7 7v12zM216 134v-12q0-7 7-7t7 7v12z" />
           <circle cx="201" cy="108" r="6" />
           <circle cx="223" cy="108" r="6" />
