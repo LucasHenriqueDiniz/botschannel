@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Copy } from "../lib/copy";
+import type { Area, Copy } from "../lib/copy";
+import { AREAS } from "../lib/copy";
 import { ease, isCalm, isLite, loopWhileVisible } from "../lib/env";
-import type { Ch, Edge, NodeId, P, Seg } from "../lib/flow";
-import { along, BLOCK_COLOR, CHANNELS, edgeSegs, nodeHeight, NODES, optionLabels, optionY, TALL, toPath, WIDE } from "../lib/flow";
-import type { Mover, Pick, Talk } from "../lib/talk";
+import type { BlockId, Ch, Edge, NodeId, P, Seg } from "../lib/flow";
+import { along, BLOCK_COLOR, CHANNELS, edgeSegs, nodeHeight, NODES, optionLabels, optionY, replySegs, TALL, toPath, viewOf, WIDE } from "../lib/flow";
+import type { Mover, Pick, Talk, Trip } from "../lib/talk";
 import { Conversation, EMPTY } from "../lib/talk";
 import { Robot } from "../Robot";
 import { Phone } from "./Phone";
@@ -11,13 +12,15 @@ import { Phone } from "./Phone";
 const IDS = Object.keys(WIDE.nodes) as NodeId[];
 const CHS: Ch[] = [0, 1, 2];
 /** Ordem em que o fluxo se desenha ao abrir. */
-const BORN: Record<NodeId, number> = { start: 150, welcome: 420, women: 780, about: 900, social: 1020, send: 1240, end: 1420 };
+const BORN: Record<NodeId, number> = { start: 150, welcome: 420, women: 780, about: 900, social: 1020, send: 1240, db: 1360, end: 1480 };
 
 const progress = (trip: { t: number; ms: number }) => ease(Math.max(0, Math.min(1, trip.t / trip.ms)));
 
 type Body = { home: P; at: P; v: P; held: boolean };
-/** O balão de cada aplicativo guarda o bloco em que a conversa dele parou. Só o do celular da frente aparece. */
-type Token = { at: P; node: NodeId; trip: { key: string; back: boolean; from: P; t: number; ms: number; done: () => void } | null; glow: number };
+type Run = { key: string; back: boolean; load: boolean; from: P; t: number; ms: number; done: () => void };
+/** O balão de cada aplicativo guarda o bloco em que a conversa dele parou. Só o do celular da frente aparece.
+ *  `pack` é a carga da consulta ao banco: ela viaja e o balão espera na ficha. */
+type Token = { at: P; pack: P; node: NodeId; trip: Run | null; glow: number };
 
 export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
   const l = wide ? WIDE : TALL;
@@ -42,6 +45,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     const cableEls = [...g.querySelectorAll<SVGPathElement>("[data-cable] path")];
     const trailEl = find<SVGPathElement>("[data-trail]");
     const tokenEl = find<SVGGElement>("[data-token]");
+    const packEl = find<SVGGElement>("[data-pack]");
     const camEl = find<SVGGElement>("[data-cam]");
 
     const body = (bodies.current = Object.fromEntries(
@@ -50,7 +54,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         return [id, { home: [x, y], at: [x, y], v: [0, 0], held: false }];
       })
     ) as unknown as Record<NodeId, Body>);
-    const tokens: Token[] = CHS.map(() => ({ at: l.phone(body.start.at), node: "start", trip: null, glow: 0 }));
+    const tokens: Token[] = CHS.map(() => ({ at: l.phone(body.start.at), pack: [0, 0], node: "start", trip: null, glow: 0 }));
     const cam: P = [...body.start.at];
     const segs = new Map<string, Seg[]>();
     const pointer = { x: 0, y: 0, on: false };
@@ -58,10 +62,13 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     /** Algo mudou fora do laço: o próximo quadro desenha mesmo com tudo parado. */
     let stale = false;
 
+    const spots = () => Object.fromEntries(IDS.map((id) => [id, body[id].at])) as Record<NodeId, P>;
     const geometry = () => {
-      const pos = Object.fromEntries(IDS.map((id) => [id, body[id].at])) as Record<NodeId, P>;
+      const pos = spots();
       for (const e of l.edges) segs.set(e.id, edgeSegs(e, pos, l));
       segs.set("cable", l.cable(pos.start));
+      const { trip } = tokens[frontNow.current];
+      if (trip?.key.startsWith("reply-")) segs.set(trip.key, replySegs(Number(trip.key.slice(6)), segs, pos, l));
     };
 
     /** Onde o balão pousa: em cima do bloco no desenho aberto, no canto dele na janela do celular. */
@@ -74,7 +81,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
     /** Para onde a câmera olha: o bloco que fala ou o balão no meio do caminho. */
     const look = (): P => {
       const t = tokens[frontNow.current];
-      return t.trip && t.trip.key !== "cable" ? t.at : body[t.node].at;
+      return t.trip && !t.trip.load && t.trip.key !== "cable" ? t.at : viewOf(t.node, spots());
     };
 
     const grow = (els: SVGPathElement[], d: string, from: number, ms: number) => {
@@ -104,7 +111,9 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
       }
       trailEl.style.opacity = String(t.glow);
       const tilt = t.trip ? Math.sin(now / 90) * 7 : 0;
-      tokenEl.setAttribute("transform", `translate(${t.at[0].toFixed(1)} ${t.at[1].toFixed(1)}) rotate(${tilt.toFixed(1)})`);
+      packEl.style.visibility = t.trip?.load ? "visible" : "hidden";
+      if (t.trip?.load) packEl.setAttribute("transform", `translate(${t.pack[0].toFixed(1)} ${t.pack[1].toFixed(1)}) rotate(${(tilt * 0.6).toFixed(1)})`);
+      tokenEl.setAttribute("transform", `translate(${t.at[0].toFixed(1)} ${t.at[1].toFixed(1)}) rotate(${(t.trip?.load ? 0 : tilt).toFixed(1)})`);
       tokenEl.style.opacity = age > 300 ? "1" : "0";
       if (!wide) camEl.setAttribute("transform", `translate(${(l.W / 2 - cam[0]).toFixed(1)} ${(l.H / 2 - cam[1]).toFixed(1)})`);
     };
@@ -148,14 +157,14 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
         const [x, y] = along(segs.get(t.trip.key)!, t.trip.back ? 1 - k : k);
         // Sai de onde estava e entra no tubo sem pular.
         const mix = Math.min(1, t.trip.t / 180);
-        t.at = [t.trip.from[0] + (x - t.trip.from[0]) * mix, t.trip.from[1] + (y - t.trip.from[1]) * mix];
+        t[t.trip.load ? "pack" : "at"] = [t.trip.from[0] + (x - t.trip.from[0]) * mix, t.trip.from[1] + (y - t.trip.from[1]) * mix];
         if (t.trip.t >= t.trip.ms) {
           const { done } = t.trip;
           t.trip = null;
           done();
         }
-      } else {
-        t.glow = Math.max(0, t.glow - dt / 700);
+      } else t.glow = Math.max(0, t.glow - dt / 700);
+      if (!t.trip || t.trip.load) {
         const to = seat(t.node);
         const k = 1 - Math.exp(-dt / 90);
         moving ||= Math.hypot(to[0] - t.at[0], to[1] - t.at[1]) > 0.05;
@@ -173,16 +182,17 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
 
     const light = () => {
       const { node, trip } = tokens[frontNow.current];
-      for (const id of IDS) nodeEls[id].classList.toggle("here", !trip && id === node && id !== "start");
+      for (const id of IDS) nodeEls[id].classList.toggle("here", (!trip || trip.load) && id === node && id !== "start");
     };
 
     const mover = (ch: Ch): Mover => ({
       travel: (trip) => {
         const t = tokens[ch];
-        const { key, ms, back } = "from" in trip ? leg(trip.from, trip.pick, trip.back) : { key: "cable", ms: 620, back: false };
+        const { key, ms, back, load } = route(trip);
         if (key === "cable") Object.assign(t, { at: l.phone(body.start.at), node: "start" });
+        if (key === "send-db" && !back) t.pack = [...segs.get(key)![0][0]];
         return new Promise<void>((done) => {
-          t.trip = { key, back, from: t.at, t: 0, ms, done };
+          t.trip = { key, back, load, from: load ? t.pack : t.at, t: 0, ms, done };
           if (key === "cable") light();
         });
       },
@@ -208,11 +218,15 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
       stale = true;
       if (calm) place();
     };
-    const leg = (from: NodeId, pick?: number, back = false) => ({
-      key: pick !== undefined ? `${from}-${pick}` : l.edges.find((e) => e.from === from)!.id,
-      ms: from === "start" ? 300 : 500,
-      back
-    });
+    const route = (trip: Trip): Omit<Run, "from" | "t" | "done"> => {
+      if ("cable" in trip) return { key: "cable", ms: 620, back: false, load: false };
+      if ("load" in trip) {
+        if (trip.load === "reply") return { key: `reply-${trip.pick}`, ms: wide ? 950 : 420, back: false, load: true };
+        return { key: "send-db", ms: 480, back: trip.load === "data", load: true };
+      }
+      const { from, pick, back = false } = trip;
+      return { key: pick !== undefined ? `${from}-${pick}` : l.edges.find((e) => e.from === from)!.id, ms: from === "start" ? 300 : 500, back, load: false };
+    };
 
     // O da frente se apresenta sozinho; os de trás já esperam na primeira pergunta.
     const talkers = (conversations.current = CHS.map((ch) => new Conversation(mover(ch), calm, ch !== frontNow.current, (t) => setTalks((all) => all.map((x, i) => (i === ch ? t : x))))));
@@ -301,6 +315,7 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
   };
 
   const app = CHANNELS[front];
+  const { query } = talks[front];
   const shown = wide ? CHS : [front];
   return (
     <div className="stage-box">
@@ -322,11 +337,16 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
                       {c.flow[id]}
                     </text>
                   </g>
+                ) : id === "db" ? (
+                  <Records c={c} wide={wide} lit={query && query.step !== "asked" ? query.area : null} />
                 ) : (
-                  <Block id={id} c={c} wide={wide} options={id === "welcome" ? labels.welcome : id === "women" ? labels.women : []} />
+                  <Block id={id} c={c} wide={wide} options={id === "welcome" ? labels.welcome : id === "women" ? labels.women : []} person={id === "send" && query?.step === "filled" ? c.people[query.area] : undefined} />
                 )}
               </g>
             ))}
+            <g data-pack className="token" style={{ visibility: "hidden" }}>
+              {query && (query.step === "asked" ? <Tag text={c.areas[query.area]} wide={wide} /> : <IdCard wide={wide} />)}
+            </g>
             <g data-token className="token">
               {wide ? (
                 <>
@@ -378,7 +398,70 @@ function Tube({ attr, width, color }: { attr: Record<string, string | number>; w
 /** Corta com reticências o que não cabe na linha do bloco. */
 const fit = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, Math.floor(max) - 1).trimEnd()}…`);
 
-function Block({ id, c, wide, options }: { id: Exclude<NodeId, "start" | "end">; c: Copy; wide: boolean; options: string[] }) {
+/** O pedido que vai ao banco: o nome da área, na cor das opções do menu. */
+function Tag({ text, wide }: { text: string; wide: boolean }) {
+  const size = wide ? 15 : 13;
+  const w = text.length * size * 0.56 + 22;
+  return (
+    <>
+      <rect x={-w / 2} y={-14} width={w} height={28} rx="14" fill={BLOCK_COLOR.menu} stroke="#1e191b" strokeWidth="4" />
+      <text textAnchor="middle" y={size * 0.34} fontSize={size} fontWeight="800" fill="#1e191b">
+        {text}
+      </text>
+    </>
+  );
+}
+
+/** Os dados que o banco devolve: foto, nome e descrição. */
+const IdCard = ({ wide }: { wide: boolean }) => (
+  <g transform={`scale(${wide ? 1 : 0.86})`} strokeLinecap="round" strokeLinejoin="round">
+    <rect x="-29" y="-19" width="58" height="38" rx="9" fill="#fff1d6" stroke="#1e191b" strokeWidth="4" />
+    <rect x="-22" y="-12" width="21" height="24" rx="5" fill={BLOCK_COLOR.media} />
+    <circle cx="-11.5" cy="-4" r="4" fill="#1e191b" />
+    <path d="M-18.5 11q1-8 7-8t7 8z" fill="#1e191b" />
+    <path d="M6-6h15" stroke="#1e191b" strokeWidth="5" />
+    <path d="M6 3h15M6 10h9" stroke={BLOCK_COLOR.message} strokeWidth="4" />
+  </g>
+);
+
+/** O banco de dados, no jeito do armário de "O caminho de uma mensagem": uma gaveta por cientista. */
+function Records({ c, wide, lit }: { c: Copy; wide: boolean; lit: Area | null }) {
+  const l = wide ? WIDE : TALL;
+  const { w } = l.nodes.db;
+  const h = nodeHeight("db", l);
+  const left = -w / 2;
+  const top = -h / 2;
+  const size = wide ? 13.5 : 12.5;
+  return (
+    <g className={lit ? "records records--lit" : "records"}>
+      <path d={`M${left + 26} ${top + h}v7M${-left - 26} ${top + h}v7`} stroke="#1e191b" strokeWidth="12" strokeLinecap="round" />
+      <rect className="records-box" x={left} y={top} width={w} height={h} rx="16" strokeWidth="4" />
+      <text x={left + 13} y={top + (wide ? 24 : 20)} fontSize={wide ? 17 : 14} fontWeight="800" fill="#fff">
+        {c.flow.db}
+      </text>
+      {AREAS.map((area, i) => {
+        const y = top + l.head + i * l.opt;
+        return (
+          <g key={area} data-record={area} className={area === lit ? "record record--lit" : "record"}>
+            <rect x={left + 9} y={y + 1.5} width={w - 18} height={l.opt - 3} rx="6" />
+            <text x={left + 18} y={y + l.opt / 2 + size * 0.34} fontSize={size} fontWeight="700">
+              {c.people[area][0]}
+            </text>
+            {wide ? (
+              <text x={-left - 18} y={y + l.opt / 2 + size * 0.34} textAnchor="end" fontSize="12.5" fontWeight="500">
+                {c.areas[area]}
+              </text>
+            ) : (
+              <path d={`M${-left - 27} ${y + l.opt / 2}h7`} strokeWidth="4" strokeLinecap="round" />
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function Block({ id, c, wide, options, person }: { id: BlockId; c: Copy; wide: boolean; options: string[]; person?: string[] }) {
   const l = wide ? WIDE : TALL;
   const w = l.nodes[id].w;
   const h = nodeHeight(id, l);
@@ -395,12 +478,15 @@ function Block({ id, c, wide, options }: { id: Exclude<NodeId, "start" | "end">;
       </text>
       {rows.map((r, i) => {
         const y = top + l.head + i * (l.row + 5);
+        // As variáveis {{…}} viram o que o banco devolveu.
+        const text = (r.label === "rowName" && person?.[0]) || (r.label === "rowDesc" && person?.[1]) || c.flow[r.label];
         return (
-          <g key={r.label}>
+          <g key={person ? `${r.label}-on` : r.label} className={person && "row-on"} style={person && { animationDelay: `${i * 0.09}s` }}>
             <rect x={left + 9} y={y} width={w - 18} height={l.row} rx="8" fill="#2a2c31" stroke={BLOCK_COLOR[r.type]} strokeWidth="2.5" />
+            {person && <rect x={left + 9} y={y} width={w - 18} height={l.row} rx="8" fill={BLOCK_COLOR[r.type]} fillOpacity="0.38" />}
             <circle cx={left + 21} cy={y + l.row / 2} r="4.5" fill={BLOCK_COLOR[r.type]} />
-            <text x={left + 32} y={y + l.row / 2 + size * 0.34} fontSize={size} fontWeight="500" fill="#fff">
-              {fit(c.flow[r.label], (w - 46) / (size * 0.465))}
+            <text x={left + 32} y={y + l.row / 2 + size * 0.34} fontSize={size} fontWeight={person ? 700 : 500} fill="#fff">
+              {fit(text, (w - 46) / (size * 0.465))}
             </text>
           </g>
         );

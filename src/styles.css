@@ -59,6 +59,8 @@ h3 { font-weight: 800; font-size: 22px; line-height: 1.1; }
 h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .lead { max-width: 60ch; font-weight: 500; text-wrap: pretty; }
 .hint { margin-top: 5px; font-weight: 800; text-wrap: balance; }
+.note-db { max-width: 860px; padding-top: 18px; font-weight: 800; text-wrap: balance; text-align: center; }
+.note-db + .note-origin { padding-top: 6px; }
 .note-origin { font-size: 16px; font-weight: 500; padding-block: 18px 0; max-width: 860px; text-wrap: pretty; text-align: center; }
 .note-origin a { color: inherit; font-weight: 800; text-underline-offset: 3px; }
 
@@ -72,6 +74,17 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .node text, .token { pointer-events: none; user-select: none; -webkit-user-select: none; }
 .node-flash { stroke: #fff; }
 .node.here .node-flash { stroke-opacity: 1; }
+.records-box { fill: #253745; stroke: #1e191b; transition: stroke 0.2s; }
+.records--lit .records-box { stroke: var(--sun); }
+.record { transform-box: fill-box; transform-origin: center; transition: transform 0.35s var(--spring); }
+.record rect { fill: #41586a; transition: fill 0.2s; }
+.record text { fill: #fff; }
+.record path { stroke: #1e191b; }
+.record--lit { transform: translateX(-9px) scale(1.04); }
+.record--lit rect { fill: var(--sun); stroke: #1e191b; stroke-width: 3; }
+.record--lit text { fill: #1e191b; }
+.row-on { transform-box: fill-box; transform-origin: 0 50%; animation: row-on 0.4s var(--spring) both; }
+@keyframes row-on { from { transform: scale(0.82); opacity: 0.2; } }
 
 .phones { position: absolute; inset: 0; pointer-events: none; }
 .phone { --c: var(--wa); position: absolute; display: flex; flex-direction: column; background: var(--c); border: calc(5 * var(--u)) solid var(--ink); border-radius: calc(36 * var(--u)); padding: 0 calc(8 * var(--u)) calc(9 * var(--u)); pointer-events: auto; font-size: calc(15 * var(--u)); line-height: 1.25; }
@@ -161,6 +174,8 @@ h1 { font-size: clamp(38px, 12.4vw, 70px); }
 .stage--tall .flow { inset: auto calc(14 * var(--u)) 0; width: calc(362 * var(--u)); height: calc(150 * var(--u)); overflow: hidden; border: calc(5 * var(--u)) solid var(--ink); border-radius: calc(24 * var(--u)); background: #131314 radial-gradient(#3b3d42 2.2px, transparent 2.6px) 0 0 / 24px 24px; }
 .stage--tall .node-box { fill: #26282e; stroke: #4a4d55; }
 .stage--tall .node-flash { stroke: var(--app); }
+.stage--tall .records-box { stroke: #4a4d55; }
+.stage--tall .records--lit .records-box { stroke: var(--sun); }
 .stage--tall::before { content: ""; position: absolute; left: 50%; bottom: calc(144 * var(--u)); width: calc(22 * var(--u)); height: calc(26 * var(--u)); translate: -50% 0; background: var(--app); border-inline: calc(4 * var(--u)) solid var(--ink); }
 .tabs { position: absolute; inset: 0 calc(62 * var(--u)) auto; display: flex; gap: calc(4 * var(--u)); }
 .tabs button { flex: 1; height: calc(48 * var(--u)); padding-bottom: calc(8 * var(--u)); border: calc(4 * var(--u)) solid var(--ink); border-radius: calc(15 * var(--u)) calc(15 * var(--u)) 0 0; background: #ffd27a; color: var(--ink); font-weight: 800; font-size: calc(14.5 * var(--u)); transition: background 0.2s; }
