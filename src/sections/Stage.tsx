@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Copy } from "../lib/copy";
-import { ease, isCalm, loopWhileVisible } from "../lib/env";
+import { ease, isCalm, isLite, loopWhileVisible } from "../lib/env";
 import type { Ch, Edge, NodeId, P, Seg } from "../lib/flow";
 import { along, BLOCK_COLOR, CHANNELS, edgeSegs, nodeHeight, NODES, optionLabels, optionY, TALL, toPath, WIDE } from "../lib/flow";
 import type { Mover, Pick, Talk } from "../lib/talk";
@@ -109,9 +109,10 @@ export function Stage({ c, wide }: { c: Copy; wide: boolean }) {
 
     const step = (now: number, dt: number) => {
       age += dt;
-      // Na cena em pé os blocos não flutuam: parada, ela não redesenha e poupa o celular.
-      let moving = wide || age < 2400;
-      const drift = wide ? 1 : 0;
+      // Na cena em pé, e em aparelho lento, os blocos não flutuam: parada, ela não redesenha.
+      const floats = wide && !isLite();
+      let moving = floats || age < 2400;
+      const drift = floats ? 1 : 0;
       for (const id of IDS) {
         const b = body[id];
         if (!b.held) {

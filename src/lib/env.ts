@@ -37,12 +37,48 @@ export const watchVisible = (el: Element, cb: (on: boolean) => void, margin = "0
   };
 };
 
+// ---- Aparelho lento
+/** Acima deste tempo por quadro, o enfeite atrapalha a conversa. */
+const SLOW = 30;
+const WINDOW = 1500;
+/** Vale para a visita inteira: o que simplificou não volta a enfeitar. */
+let lite = false;
+export const isLite = () => lite;
+/** Mede os quadros em janelas de um segundo e meio. Duas lentas seguidas tiram o enfeite; um engasgo só, não. */
+const pacer = () => {
+  let since = 0;
+  let frames = 0;
+  let slow = 0;
+  return {
+    reset: () => (since = 0),
+    frame: (now: number) => {
+      if (lite) return;
+      if (!since) {
+        since = now;
+        frames = 0;
+        return;
+      }
+      frames++;
+      if (now - since < WINDOW) return;
+      slow = (now - since) / frames > SLOW ? slow + 1 : 0;
+      since = now;
+      frames = 0;
+      if (slow < 2) return;
+      lite = true;
+      document.documentElement.classList.add("lite");
+    }
+  };
+};
+
 /** Laço de quadros que só roda com o elemento na tela. */
 export const loopWhileVisible = (el: Element, frame: (now: number, dt: number) => void, onVisible?: (on: boolean) => void): (() => void) => {
   let id = 0;
   let last = 0;
+  const pace = pacer();
   const tick = (now: number) => {
-    const dt = Math.min(48, last ? now - last : 16);
+    pace.frame(now);
+    // O limite evita salto depois de um engasgo. Quando todo quadro demora, ele deixaria a cena em câmera lenta.
+    const dt = Math.min(lite ? 250 : 48, last ? now - last : 16);
     last = now;
     frame(now, dt);
     id = requestAnimationFrame(tick);
@@ -50,6 +86,7 @@ export const loopWhileVisible = (el: Element, frame: (now: number, dt: number) =
   const stop = watchVisible(el, (on) => {
     cancelAnimationFrame(id);
     last = 0;
+    pace.reset();
     if (on) id = requestAnimationFrame(tick);
     onVisible?.(on);
   });
