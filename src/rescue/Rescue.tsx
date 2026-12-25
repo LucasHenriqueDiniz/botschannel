@@ -14,13 +14,15 @@ export function Rescue() {
   const c = RESCUE[lang];
   return (
     <div className="rs">
-      <p className="rs-notice">{c.notice}</p>
-      <header className="rs-top wrap">
-        <a className="brand" href="/">
-          <Logo />
-          {c.back}
-        </a>
-        <Langs lang={lang} label={c.langLabel} onLang={pick} />
+      <header>
+        <p className="rs-notice">{c.notice}</p>
+        <div className="rs-top wrap">
+          <a className="brand" href="/">
+            <Logo />
+            {c.back}
+          </a>
+          <Langs lang={lang} label={c.langLabel} onLang={pick} />
+        </div>
       </header>
       <main>
         <section className="dawn">

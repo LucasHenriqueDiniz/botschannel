@@ -28,7 +28,7 @@ export const RescueBoat = () => (
         <stop offset="1" stopColor="#ffe9b0" stopOpacity="0" />
       </linearGradient>
     </defs>
-    <path className="beam" d="M28 74L-320 14v120z" fill="url(#beam)" />
+    <path d="M28 74L-320 14v120z" fill="url(#beam)" />
     <Person x={62} skin="#8d5a3c" hair="#241c1b" shirt="#2f5561">
       <path d="M-6 74l-24 2" stroke="#2f5561" strokeWidth="11" strokeLinecap="round" />
       <path d="M-44 69h15v11h-15z" fill="#1c2a33" />
