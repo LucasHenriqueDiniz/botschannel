@@ -127,6 +127,8 @@ export function FlowEditor({ p, words, flow, onFlow, onBack, onLinked, onTest }:
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d) return;
+    // O botão foi solto fora do quadro.
+    if (!e.buttons) return up(e);
     if (!d.moved) {
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
       d.moved = true;
@@ -142,7 +144,8 @@ export function FlowEditor({ p, words, flow, onFlow, onBack, onLinked, onTest }:
   };
   const up = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d?.moved) return;
+    // Clique sem arrastar: solta já, senão o bloco seguiria o mouse sem botão apertado.
+    if (!d?.moved) return void (drag.current = null);
     if (d.kind === "wire") {
       const id = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest<HTMLElement>("[data-block]")?.dataset.block).find(Boolean) as Id | undefined;
       const o = d.id as Out;
