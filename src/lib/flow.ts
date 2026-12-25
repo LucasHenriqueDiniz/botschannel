@@ -29,8 +29,8 @@ export const NODES: Record<Exclude<NodeId, "start" | "end">, NodeSpec> = {
   welcome: { rows: [{ type: "message", label: "rowHello", compact: false }, { type: "choice", label: "rowChoice", compact: false }], options: "choice" },
   women: { rows: [{ type: "message", label: "rowPick", compact: false }, { type: "menu", label: "rowMenu", compact: false }], options: "menu" },
   about: { rows: [{ type: "message", label: "rowAbout" }, { type: "link", label: "rowSite", compact: false }] },
-  social: { rows: [{ type: "link", label: "rowFb" }, { type: "link", label: "rowIg", compact: false }] },
-  send: { rows: [{ type: "media", label: "rowMedia", compact: false }, { type: "message", label: "rowName" }, { type: "message", label: "rowDesc", compact: false }] }
+  social: { rows: [{ type: "link", label: "rowFb", compact: false }, { type: "link", label: "rowIg" }] },
+  send: { rows: [{ type: "media", label: "rowMedia" }, { type: "message", label: "rowName", compact: false }, { type: "message", label: "rowDesc", compact: false }] }
 };
 
 export const optionLabels = (id: NodeId, c: Copy): string[] =>

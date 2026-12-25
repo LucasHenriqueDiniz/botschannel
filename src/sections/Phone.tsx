@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef } from "react";
-import { AreaArt } from "../AreaArt";
+import { Line } from "../Icon";
 import type { Area, Copy } from "../lib/copy";
 import { AREAS } from "../lib/copy";
 import { isCalm } from "../lib/env";
 import type { Ch } from "../lib/flow";
 import { CHANNELS } from "../lib/flow";
+import { PHOTOS } from "../lib/photos";
 import type { Msg, Pick, Talk } from "../lib/talk";
+import { GURIAS, Out } from "../Out";
 import { Robot } from "../Robot";
 
 type Place = "front" | "left" | "right";
@@ -126,10 +128,10 @@ function Bubble({ m, c }: { m: Msg; c: Copy }) {
 
 function Said({ m, c }: { m: Extract<Msg, { who: "bot" }>; c: Copy }) {
   if (m.say === "card") {
-    const [name, text] = c.people[m.area];
+    const [name, text, alt] = c.people[m.area];
     return (
       <div className="bubble bubble--bot bubble--card">
-        <AreaArt area={m.area} />
+        <img className={`card-photo ${PHOTOS[m.area].whole ? "card-photo--whole" : ""}`} src={PHOTOS[m.area].src} width={480} height={360} alt={alt} />
         <b>{name}</b>
         <span>{text}</span>
       </div>
@@ -139,7 +141,10 @@ function Said({ m, c }: { m: Extract<Msg, { who: "bot" }>; c: Copy }) {
     return (
       <p className="bubble bubble--bot bubble--links">
         <span>{c.flow.rowFb}</span>
-        <span>{c.flow.rowIg}</span>
+        <Out href={GURIAS} hint={c.hero.newTab}>
+          {c.flow.rowIg}
+          <Line d="M7 17L17 7M8 7h9v9" />
+        </Out>
       </p>
     );
   if (m.say === "aboutLink")

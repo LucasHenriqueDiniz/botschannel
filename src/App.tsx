@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { Copy, Lang } from "./lib/copy";
-import { COPY } from "./lib/copy";
+import { AREAS, COPY } from "./lib/copy";
 import { isCalm, useWide } from "./lib/env";
 import { useLang } from "./lib/lang";
+import { PHOTOS } from "./lib/photos";
 import { Langs } from "./Langs";
+import { GURIAS, Out } from "./Out";
 import { Logo, Robot } from "./Robot";
 import { Panel } from "./sections/Panel";
 import { Path } from "./sections/Path";
@@ -68,7 +70,13 @@ export function App() {
             </div>
           </div>
           <Stage c={c} wide={wide} />
-          <p className="note-origin wrap">{c.hero.note}</p>
+          <p className="note-origin wrap">
+            {c.hero.note[0]}{" "}
+            <Out href={GURIAS} hint={c.hero.newTab}>
+              Include Gurias
+            </Out>
+            {c.hero.note[1]}
+          </p>
           <Wave to="var(--night)" />
         </div>
         <Path c={c} wide={wide} />
@@ -155,11 +163,34 @@ function End({ c }: { c: Copy }) {
             <a href="https://github.com/BotsChannel">{e.org}</a>
             <small>{e.marks}</small>
           </p>
+          <Credits c={c} />
         </div>
       </div>
     </footer>
   );
 }
+
+/** Quem fez as fotos do cartão da cientista. As CC pedem autor, licença, link e o aviso do recorte. */
+const Credits = ({ c }: { c: Copy }) => (
+  <details className="credits">
+    <summary>{c.end.credits}</summary>
+    <ul>
+      {AREAS.map((a) => {
+        const { by = c.end.unknown, from, page, license } = PHOTOS[a];
+        return (
+          <li key={a}>
+            {c.people[a][0]}.{" "}
+            <a href={page}>
+              {c.end.by}: {from ? `${by}, ${from}` : by}
+            </a>
+            , {license ? <a href={license[1]}>{license[0]}</a> : c.end.free}
+          </li>
+        );
+      })}
+    </ul>
+    <p>{c.end.cut}</p>
+  </details>
+);
 
 type Paint = "night" | "sun" | "sky" | "violet" | "mint" | "ink";
 
