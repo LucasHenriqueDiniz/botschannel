@@ -267,8 +267,8 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .config-face { display: flex; align-items: center; gap: 16px; }
 .config-face .field { flex: 1; }
 .config-face .face { transition: background 0.25s; }
-.tones { display: flex; flex-wrap: wrap; gap: 8px; }
-.tones button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: var(--ink); transition: transform 0.25s var(--spring); }
+.tones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tones button { display: grid; place-items: center; height: 46px; border-radius: 15px; color: var(--ink); transition: transform 0.25s var(--spring); }
 .tones button:hover { transform: scale(1.1) rotate(-4deg); }
 .config-lang { justify-items: start; }
 .config .langs { display: flex; background: #131314; }
@@ -292,7 +292,8 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
 .daybar-hours { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; height: 28px; padding: 0 12px; background: #131314; color: #fff; font-size: 15px; font-weight: 600; }
 
 /* ---------- Avisos ---------- */
-.toasts { position: fixed; z-index: 11; left: 12px; right: 12px; top: 66px; margin-inline: auto; display: grid; gap: 8px; width: min(350px, calc(100vw - 24px)); pointer-events: none; }
+/* No celular, por cima da barra do alto: embaixo dela ficam abas e botões. */
+.toasts { position: fixed; z-index: 11; left: 8px; right: 8px; top: 6px; margin-inline: auto; display: grid; gap: 8px; width: min(380px, calc(100vw - 16px)); pointer-events: none; }
 .toast { display: flex; align-items: stretch; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 12px 36px #000000a6; pointer-events: auto; animation: toast 0.4s var(--spring) both; }
 @keyframes toast { from { transform: translateX(60px); opacity: 0; } }
 .toast-text { flex: 1; min-width: 0; padding: 12px 4px 12px 18px; text-align: left; line-height: 1.25; overflow-wrap: anywhere; }
@@ -366,6 +367,8 @@ html, body { height: 100%; background: var(--ink); overflow: hidden; }
   .tree ul li::before { left: -34px; width: 34px; }
   .tree ul li:not(:last-child)::after { left: -34px; }
   .config { grid-template-columns: 1fr 1fr; }
+  .tones { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+  .tones button { height: 42px; border-radius: 13px; }
   .config-company { grid-column: 1 / -1; }
   .config-away { grid-template-columns: 1fr 1fr; align-items: end; }
   .config-say { min-height: 150px; }
